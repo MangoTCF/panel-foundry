@@ -6,6 +6,7 @@
 #include "world_canvas.h"
 #include "native_calls.h"
 #include "profile_check.h"
+#include "../engine/c3d_abi.h"
 #include "../vendor/mod_metadata.h"
 #include "../vendor/tesmio_api.h"
 
@@ -59,6 +60,7 @@ void guiAtPopupBody();
 
 namespace {
 namespace profile = wrsr_profile;
+namespace c3d = wrsr::c3d;
 constexpr unsigned kLoadGuiTextures = wrsr_profile::load_gui_textures_rva;
 constexpr unsigned kDraw = wrsr_profile::draw_rva;
 constexpr unsigned kHitTest = wrsr_profile::hit_test_rva;
@@ -79,8 +81,6 @@ bool canvasSupported = false;
 bool toolbarReady = false;
 bool popupSupported = false;
 
-struct Point { float x, y, z; };
-
 template<class T>
 T& field(void* object, size_t offset)
 {
@@ -92,14 +92,11 @@ Object addr(unsigned rva) { return host->exeBase + rva; }
 template<class Fn>
 Fn imported(unsigned rva) { return field<Fn>(host->exeBase, rva); }
 
-using DrawFn = void(*)(void*, float, float, float, float, float, bool);
-using HitFn = bool(*)(void*, Point, float, float);
-using LabelFn = const wchar_t*(*)(void*, int);
 using LoadFn = void(*)(void*);
 
-DrawFn originalDraw = nullptr;
-HitFn originalHit = nullptr;
-LabelFn originalLabel = nullptr;
+c3d::PanelDraw originalDraw = nullptr;
+c3d::PanelCollision originalHit = nullptr;
+c3d::LanguageGetString originalLabel = nullptr;
 LoadFn originalLoad = nullptr;
 
 template<class Fn>
@@ -163,13 +160,13 @@ bool applies(const Hook<Fn>& hook, unsigned site)
 
 void nativeDraw(const WrsrGuiQuad* quad)
 {
-    const auto fn = originalDraw ? originalDraw : imported<DrawFn>(kDraw);
+    const auto fn = originalDraw ? originalDraw : imported<c3d::PanelDraw>(kDraw);
     fn(quad->panel, quad->u0, quad->v0, quad->u1, quad->v1, quad->rotation, quad->clip != 0);
 }
 
 int nativeHit(const WrsrGuiHitTest* hit)
 {
-    const auto fn = originalHit ? originalHit : imported<HitFn>(kHitTest);
+    const auto fn = originalHit ? originalHit : imported<c3d::PanelCollision>(kHitTest);
     return fn(hit->panel, {hit->x, hit->y, hit->z}, hit->xMargin, hit->yMargin);
 }
 
@@ -185,7 +182,7 @@ void draw(void* panel, float u0, float v0, float u1, float v1, float rotation, b
     nativeDraw(&quad);
 }
 
-bool hit(void* panel, Point point, float xMargin, float yMargin)
+bool hit(void* panel, c3d::Vector3 point, float xMargin, float yMargin)
 {
     const unsigned site = callerRva(__builtin_return_address(0));
     WrsrGuiHitTest test{panel, point.x, point.y, point.z, xMargin, yMargin};
@@ -200,7 +197,7 @@ bool hit(void* panel, Point point, float xMargin, float yMargin)
 
 const wchar_t* labelAt(void* language, int id, unsigned site)
 {
-    const auto fn = originalLabel ? originalLabel : imported<LabelFn>(kGetString);
+    const auto fn = originalLabel ? originalLabel : imported<c3d::LanguageGetString>(kGetString);
     const wchar_t* text = fn(language, id);
     for (unsigned i = 0; i < labelCount; ++i) {
         const auto& hook = labelHooks[i];
@@ -214,7 +211,7 @@ const wchar_t* labelAt(void* language, int id, unsigned site)
 int isRussian()
 {
     if (!guiLanguage) return 0;
-    const auto fn = originalLabel ? originalLabel : imported<LabelFn>(kGetString);
+    const auto fn = originalLabel ? originalLabel : imported<c3d::LanguageGetString>(kGetString);
     const auto* text = fn(guiLanguage, 0x257);
     if (!text) return 0;
     constexpr wchar_t russianTitle[] = L":: Главное меню ::";
@@ -265,15 +262,15 @@ int hookLabel(unsigned site, WrsrGuiLabelHook callback, void* user)
 
 void getRectangle(void* panel, WrsrGuiRect* rect)
 {
-    const Point p = field<Point>(panel, profile::panel_position_offset);
+    const c3d::Vector3 p = field<c3d::Vector3>(panel, profile::panel_position_offset);
     *rect = {p.x, p.y, p.z, field<float>(panel, profile::panel_width_offset), field<float>(panel, profile::panel_height_offset)};
 }
 
 void setRectangle(void* panel, const WrsrGuiRect* rect)
 {
-    const Point p{rect->x, rect->y, rect->z};
-    imported<void(*)(void*, const Point*)>(kSetPosition)(panel, &p);
-    imported<void(*)(void*, float, float)>(kSetDimensions)(panel, rect->width, rect->height);
+    const c3d::Vector3 p{rect->x, rect->y, rect->z};
+    imported<c3d::PanelSetPosition>(kSetPosition)(panel, &p);
+    imported<c3d::PanelSetDimensions>(kSetDimensions)(panel, rect->width, rect->height);
 }
 
 struct Button {
@@ -441,8 +438,6 @@ int setToolbarIcon(const char* id, const void* bytes, unsigned byteCount)
     return 0;
 }
 
-using CreateTexture = Object(*)(Object, const char*);
-
 Object loadIconMemory(const char* key, const void* data, unsigned length)
 {
     // The engine caches textures by name in a fixed-length field.
@@ -455,9 +450,10 @@ Object loadIconMemory(const char* key, const void* data, unsigned length)
     for (unsigned i = 0; i < 16; ++i) {
         name[10 + i] = "0123456789abcdef"[(hash >> (i * 4)) & 15];
     }
-    const auto texture = imported<CreateTexture>(profile::create_managed_texture_rva)(guiTextureManager, name);
-    using Load = int(*)(Object, const void*, unsigned, int, int, unsigned, int);
-    const auto load = reinterpret_cast<Load>(static_cast<Object>(host->engineModule) + profile::engine_load_icon_rva);
+    const auto texture = static_cast<Object>(
+        imported<c3d::CreateManagedTexture>(profile::create_managed_texture_rva)(guiTextureManager, name));
+    const auto load = reinterpret_cast<c3d::LoadTexture2DFromMemory>(
+        static_cast<Object>(host->engineModule) + profile::engine_load_icon_rva);
     return texture && !load(texture, data, length, 0, 0, 1, 0) ? texture : nullptr;
 }
 
@@ -483,7 +479,8 @@ Object loadIcon(const char* path)
 {
     if ((path[0] && path[1] == ':') || path[0] == '\\') return loadExternalIcon(path);
     using Load = void(*)(Object, const char*, int, int, unsigned, int);
-    const Object icon = imported<CreateTexture>(profile::create_managed_texture_rva)(guiTextureManager, path);
+    const auto icon = static_cast<Object>(
+        imported<c3d::CreateManagedTexture>(profile::create_managed_texture_rva)(guiTextureManager, path));
     if (!icon) return nullptr;
     field<Load*>(icon, 0)[2](icon, path, 0, 0, 1, 0);
     return icon;
@@ -504,22 +501,16 @@ void loadTextures(void* game)
     }
 }
 
-using BeginPanel = void(*)(void*, const char*, bool);
-using EndPanel = void(*)(void*);
-using Text = void(*)(void*, void*, float, float, unsigned, const wchar_t*);
-using FlushText = void(*)(void*, const char*);
-
 void drawPanel(float x, float y, float width, float height, unsigned color,
                float u0, float v0, float u1, float v1)
 {
-    struct Color { float r, g, b, a; };
     constexpr float unit = 1.0f / 255;
-    const Color rgba{((color >> 16) & 255) * unit, ((color >> 8) & 255) * unit,
-                     (color & 255) * unit, (color >> 24) * unit};
+    const c3d::Color rgba{((color >> 16) & 255) * unit, ((color >> 8) & 255) * unit,
+                         (color & 255) * unit, (color >> 24) * unit};
     void* panel = addr(profile::menu_panel_rva);
     const WrsrGuiRect rect{x + width / 2, y + height / 2, 0, width, height};
     setRectangle(panel, &rect);
-    imported<void(*)(void*, const Color*)>(profile::set_panel_color_rva)(panel, &rgba);
+    imported<c3d::PanelSetColor>(profile::set_panel_color_rva)(panel, &rgba);
     // The last native Draw flag commits the panel's color to the shader.
     const WrsrGuiQuad quad{panel, u0, v0, u1, v1, 0, 1};
     nativeDraw(&quad);
@@ -532,13 +523,13 @@ void fill(float x, float y, float width, float height, unsigned color)
 
 void printText(float x, float y, unsigned color, const wchar_t* text)
 {
-    imported<Text>(profile::print_plain_text_rva)(addr(profile::menu_font_manager_rva),
+    imported<c3d::FontPrintLeft>(profile::print_plain_text_rva)(addr(profile::menu_font_manager_rva),
         field<void*>(host->exeBase, profile::menu_font_rva), x, y, color, text);
 }
 
 void bindCanvas(Object texture)
 {
-    void* shader = imported<void*(*)(void*)>(profile::rendering_get_shader_rva)(guiTextureManager);
+    void* shader = imported<c3d::GetRenderingShader>(profile::rendering_get_shader_rva)(guiTextureManager);
     field<void(**)(void*, int, void*)>(texture, 0)[14](texture, 0, shader);
 }
 
@@ -615,7 +606,7 @@ int drawStock(WrsrGuiMenuStock kind, float x, float y, float width, float height
 
 void flushCanvas()
 {
-    imported<FlushText>(profile::print_all_text_rva)(addr(profile::menu_font_manager_rva),
+    imported<c3d::FontFlush>(profile::print_all_text_rva)(addr(profile::menu_font_manager_rva),
         reinterpret_cast<const char*>(addr(profile::menu_font_shader_rva)));
 }
 
@@ -624,14 +615,12 @@ int stockHeading(float centerX, float y, const wchar_t* text)
     if (!drawingCanvas || !text) return 0;
     const auto font = field<void*>(host->exeBase, profile::menu_heading_font_rva);
     if (!font) return 0;
-    struct Bounds { int left, top, right, bottom; };
     // Use the bitmap font's own glyph bounds and join the normal canvas text batch.
-    using Measure = void(*)(void*, Bounds*, float, float, const wchar_t*);
-    const auto measure = reinterpret_cast<Measure>(
+    const auto measure = reinterpret_cast<c3d::FontMeasureLeft>(
         static_cast<Object>(host->engineModule) + profile::engine_measure_label_rva);
-    Bounds bounds{};
+    c3d::Rect bounds{};
     measure(font, &bounds, 0, 0, text);
-    imported<Text>(profile::print_plain_text_rva)(addr(profile::menu_font_manager_rva),
+    imported<c3d::FontPrintLeft>(profile::print_plain_text_rva)(addr(profile::menu_font_manager_rva),
         font, centerX - (bounds.left + bounds.right) / 2.f, y, 0xffffffff, text);
     return 1;
 }
@@ -687,7 +676,7 @@ const wchar_t* observeLabel(void*, unsigned, int, const wchar_t*) { return nullp
 
 bool keyDown(int key)
 {
-    return imported<bool(*)(const void*, int)>(profile::key_down_rva)(addr(profile::engine_input_rva), key);
+    return imported<c3d::InputKeyState>(profile::key_down_rva)(addr(profile::engine_input_rva), key);
 }
 
 struct WinMessage {
@@ -711,8 +700,8 @@ template<class Fn> Fn engineCallback(unsigned rva)
 void captureWorldKeyboard(bool capture)
 {
     if (worldKeyboardCaptured == capture) return;
-    const auto enabled = engineCallback<bool(*)(const void*)>(profile::engine_keyboard_enabled_rva);
-    const auto enable = engineCallback<void(*)(void*, bool)>(profile::engine_enable_keyboard_rva);
+    const auto enabled = engineCallback<c3d::InputState>(profile::engine_keyboard_enabled_rva);
+    const auto enable = engineCallback<c3d::InputSetKeyboardEnabled>(profile::engine_enable_keyboard_rva);
     auto* input = addr(profile::engine_input_rva);
     if (capture) {
         previousKeyboardState = enabled(input);
@@ -761,7 +750,7 @@ int worldKeyPressed(int key)
 {
     if (key < 0 || key >= 256) return 0;
     if (worldKeyboardCaptured) return windowPresses[key];
-    return imported<bool(*)(const void*, int)>(profile::key_press_rva)(addr(profile::engine_input_rva), key);
+    return imported<c3d::InputKeyState>(profile::key_press_rva)(addr(profile::engine_input_rva), key);
 }
 
 wchar_t worldReadCharacter()
@@ -772,8 +761,8 @@ wchar_t worldReadCharacter()
         textRead = (textRead + 1) % 256;
         return value;
     }
-    const auto active = engineCallback<bool(*)(const void*)>(profile::engine_char_active_rva);
-    const auto read = engineCallback<wchar_t(*)(void*)>(profile::engine_read_char_rva);
+    const auto active = engineCallback<c3d::InputState>(profile::engine_char_active_rva);
+    const auto read = engineCallback<c3d::InputReadCharacter>(profile::engine_read_char_rva);
     auto* input = addr(profile::engine_input_rva);
     return active(input) ? read(input) : 0;
 }
@@ -791,12 +780,12 @@ void (*originalWorld)(void*);
 void renderWorld(void* game)
 {
     auto* input = addr(profile::engine_input_rva);
-    Point mouse{};
-    imported<Point*(*)(const void*, Point*)>(profile::mouse_position_rva)(input, &mouse);
+    c3d::Vector3 mouse{};
+    imported<c3d::InputMousePosition>(profile::mouse_position_rva)(input, &mouse);
     WrsrGuiWorldFrame frame{
         {static_cast<float>(field<int>(host->exeBase, profile::menu_width_rva)),
          static_cast<float>(field<int>(host->exeBase, profile::menu_height_rva)),
-         mouse.x, mouse.y, imported<bool(*)(const void*)>(profile::read_left_press_rva)(input),
+         mouse.x, mouse.y, imported<c3d::InputState>(profile::read_left_press_rva)(input),
          worldKeyPressed(1), fill, printText},
         worldKeyDown, worldKeyPressed, worldReadCharacter,
     };
@@ -809,12 +798,12 @@ void renderWorld(void* game)
         if (flags & WRSR_GUI_WORLD_DRAW) visible |= 1u << i;
         if (flags & WRSR_GUI_WORLD_CONSUME_KEYS) consumeKeys = true;
         if ((flags & WRSR_GUI_WORLD_CONSUME_CLICK) && frame.canvas.clicked) {
-            imported<bool(*)(void*)>(profile::left_press_rva)(input);
+            imported<c3d::InputConsumeLeftPress>(profile::left_press_rva)(input);
             frame.canvas.clicked = 0;
         }
     }
     if (consumeKeys) {
-        const auto clear = engineCallback<bool(*)(void*, int)>(profile::engine_consume_key_rva);
+        const auto clear = engineCallback<c3d::InputConsumeKeyPress>(profile::engine_consume_key_rva);
         for (int key = 1; key < 256; ++key) clear(input, key);
     }
     captureWorldKeyboard(visible && consumeKeys && originalMessage);
@@ -827,7 +816,7 @@ void renderWorld(void* game)
     void* panel = addr(profile::menu_panel_rva);
     WrsrGuiRect previous{};
     getRectangle(panel, &previous);
-    imported<BeginPanel>(profile::begin_panel_rva)(panel, nullptr, false);
+    imported<c3d::PanelBeginDraw>(profile::begin_panel_rva)(panel, nullptr, false);
     bindCanvas(whiteTexture);
     drawingCanvas = true;
     for (unsigned i = 0; i < count; ++i) {
@@ -835,7 +824,7 @@ void renderWorld(void* game)
         if (visible & (1u << i)) overlay.draw(overlay.user, game, &frame);
     }
     drawingCanvas = false;
-    imported<EndPanel>(profile::end_panel_rva)(panel);
+    imported<c3d::PanelEndDraw>(profile::end_panel_rva)(panel);
     setRectangle(panel, &previous);
     flushCanvas();
 }
@@ -872,7 +861,7 @@ void drawInspector()
     void* panel = addr(profile::menu_panel_rva);
     WrsrGuiRect previous{};
     getRectangle(panel, &previous);
-    imported<BeginPanel>(profile::begin_panel_rva)(panel, nullptr, false);
+    imported<c3d::PanelBeginDraw>(profile::begin_panel_rva)(panel, nullptr, false);
     bindCanvas(whiteTexture);
     fill(x, y, 408, 96, 0xff242b2b);
     fill(x, y, 408, 2, 0xffc79564);
@@ -887,7 +876,7 @@ void drawInspector()
             fill(left + r.width - 2, top, 2, r.height, 0xffc79564);
         }
     }
-    imported<EndPanel>(profile::end_panel_rva)(panel);
+    imported<c3d::PanelEndDraw>(profile::end_panel_rva)(panel);
     setRectangle(panel, &previous);
     printText(x + 12, y + 10, 0xffc79564, L"Panel Foundry Inspector   /   Ctrl+Shift+I");
     if (hovered.panel) {
@@ -1130,13 +1119,13 @@ extern "C" void guiComposeWorkshopEntries(void* game)
 extern "C" void guiDrawMenuCanvas()
 {
     void* panel = addr(profile::menu_panel_rva);
-    const auto begin = imported<BeginPanel>(profile::begin_panel_rva);
+    const auto begin = imported<c3d::PanelBeginDraw>(profile::begin_panel_rva);
     if (currentCanvas) {
         if (!whiteTexture) whiteTexture = loadIcon("editor/white.png");
         const void* input = addr(profile::engine_input_rva);
-        Point mouse{};
-        imported<Point*(*)(const void*, Point*)>(profile::mouse_position_rva)(input, &mouse);
-        const bool clicked = imported<bool(*)(const void*)>(profile::read_left_press_rva)(input);
+        c3d::Vector3 mouse{};
+        imported<c3d::InputMousePosition>(profile::mouse_position_rva)(input, &mouse);
+        const bool clicked = imported<c3d::InputState>(profile::read_left_press_rva)(input);
         const bool escapeDown = keyDown(1);
         const bool escape = escapeDown && !canvasEscapeDown;
         canvasEscapeDown = escapeDown;
@@ -1152,7 +1141,7 @@ extern "C" void guiDrawMenuCanvas()
             drawingCanvas = true;
             currentCanvas->draw(currentCanvas->user, &frame);
             drawingCanvas = false;
-            imported<EndPanel>(profile::end_panel_rva)(panel);
+            imported<c3d::PanelEndDraw>(profile::end_panel_rva)(panel);
             flushCanvas();
         }
     }

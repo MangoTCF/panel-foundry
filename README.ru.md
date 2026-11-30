@@ -2,14 +2,16 @@
 
 [English](README.md)
 
-Panel Foundry представляет собой библиотеку для плагинов к Workers & Resources: Soviet Republic. С ней можно добавлять элементы в интерфейс игры. На ней работают моды The Republic Ledger и Housing Exchange.
+Panel Foundry представляет собой библиотеку для плагинов к Workers & Resources: Soviet Republic. С ней можно добавлять элементы в интерфейс игры.
 
-Все три плагина рассчитаны на 64-битную Steam-версию игры 1.2.0.9 и TesmioLoader 0.4.6.
+Библиотека рассчитана на 64-битную Steam-версию игры 1.2.0.9 и TesmioLoader 0.4.6.
 
 В открытой республике нажмите Ctrl+Shift+I и наведите курсор на элемент интерфейса. Инспектор покажет адреса вызовов, которые удалось определить.
 
 - The Republic Ledger добавляет меню активных модов и их настроек. [Репозиторий](https://github.com/MangoTCF/republic-ledger/blob/main/README.ru.md)
 - Housing Exchange добавляет кнопки заселения в панели жилых домов. [Репозиторий](https://github.com/MangoTCF/housing-exchange/blob/main/README.ru.md)
+- Republic Search находит здания и транспорт по **Ctrl+F**. [Репозиторий](https://github.com/MangoTCF/republic-search)
+- Stockroom добавляет настройки пополнения в окна зданий. [Репозиторий](https://github.com/MangoTCF/stockroom)
 
 ## Установка
 

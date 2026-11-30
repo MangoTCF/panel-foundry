@@ -13,6 +13,8 @@ python3 tools/index_gui.py --game "$game" --db research/wrsr-gui.sqlite
 
 The extractor normally takes about a second on the 1.2.0.9 test copy. The full executable index is a separate command. Generated data belong in the local workspace. Mod sources can refer to symbolic names from the profile.
 
+[The C3D ABI header](../engine/c3d_abi.h) describes the Windows x64 call signatures for the panel, input, language, font and texture functions Panel Foundry uses. Resolve their addresses from the generated profile and check the profile against the loaded game before calling them.
+
 ## Build profile
 
 The header exposes the `wrsr_profile` namespace. Each native hook site has a `*_rva` constant and a `*_bytes` array containing the exact instruction bytes read from the selected executable. Other address constants end in `_rva`. Decoded object fields use `_offset`. RVAs are relative to the loaded module base.

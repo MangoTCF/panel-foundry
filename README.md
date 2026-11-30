@@ -2,7 +2,7 @@
 
 [Читать по-русски](README.ru.md)
 
-Panel Foundry is a UI library for Workers & Resources: Soviet Republic. It is also the shared dependency for The Republic Ledger and Housing Exchange. Panel Foundry supports the 64-bit Steam build **1.2.0.9** and TesmioLoader **0.4.6**.
+Panel Foundry is a UI library for Workers & Resources: Soviet Republic. Panel Foundry supports the 64-bit Steam build **1.2.0.9** and TesmioLoader **0.4.6**.
 
 ## Install from Workshop
 
@@ -10,6 +10,8 @@ Install TesmioLoader, subscribe to Panel Foundry, and enable the plugin in Tesmi
 
 - The Republic Ledger adds the **Mods** menu and settings panel. [Repository](https://github.com/MangoTCF/republic-ledger)
 - Housing Exchange adds move-in controls to residences. [Repository](https://github.com/MangoTCF/housing-exchange)
+- Republic Search finds buildings and vehicles with **Ctrl+F**. [Repository](https://github.com/MangoTCF/republic-search)
+- Stockroom adds restock settings to building panels. [Repository](https://github.com/MangoTCF/stockroom)
 
 Press Ctrl+Shift+I in a republic to toggle the Panel Foundry inspector. Hover a control to see its hit-test call and, where available, the draw call. The relocation toolbar can also show the action ID and tooltip.
 
