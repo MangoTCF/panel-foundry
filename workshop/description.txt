@@ -1,5 +1,7 @@
 Panel Foundry lets TesmioLoader plugins work with the game's own UI. Add building toolbar buttons or main menu entries, draw a menu page, or hook a popup or another UI call. The repository has a tool that locates these calls in your copy of the game, a map of the UI, and bindings for C, C++, Rust and Python. Get the examples on GitHub to try a stock-styled menu, a residence toolbar button or a construction palette edit.
 
+Panel Foundry 0.4.3 adds support for toolbar icons generated in memory.
+
 Press Ctrl+Shift+I in a republic to inspect a control under the pointer. The inspector shows the addresses of the game's calls when it can identify them.
 
 Requires the 64-bit Steam game 1.2.0.9 and TesmioLoader 0.4.6. Follow the loader's installation instructions, launch through TesmioLauncher, and enable the plugins there. Remove any loose copy of the same DLL from tesmioloader/plugins so the loader picks up Workshop updates.
@@ -8,6 +10,8 @@ Requires the 64-bit Steam game 1.2.0.9 and TesmioLoader 0.4.6. Follow the loader
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url]
 
 [h2]Описание на русском[/h2]
+В Panel Foundry 0.4.3 добавлена поддержка значков панели действий, создаваемых в памяти.
+
 Panel Foundry даёт плагинам TesmioLoader доступ к интерфейсу игры. С библиотекой можно добавлять кнопки в панели зданий и пункты главного меню, рисовать страницы меню и перехватывать вызовы интерфейса. В репозитории есть карта интерфейса, утилита для поиска вызовов в вашей версии игры и привязки для C, C++, Rust и Python. В примерах на GitHub показано, как оформить меню в стиле игры, добавить кнопку на панель жилого здания и изменить панель строительства.
 
 В открытой республике нажмите Ctrl+Shift+I и наведите курсор на элемент интерфейса. Инспектор покажет адреса вызовов, которые удалось определить.
