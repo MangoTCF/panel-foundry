@@ -10,9 +10,9 @@ python3 tools/package_workshop.py \
   --item-id housing-exchange=3848400174
 ```
 
-Each folder under `build/workshop/items/` has a DLL package, its license and source, a 1280 × 1280 cover, and listing text in English and Russian. Use `description.txt` for English and `description.ru.txt` for Russian.
+Each folder under `build/workshop/items/` has a DLL package, its license and source, a 1280 × 1280 cover, and listing text in English and Russian. Use `description.txt` for the default listing. It includes both languages. Use `description.ru.txt` for the Russian listing.
 
-The generated VDF defaults to private visibility. SteamCMD can apply it with `workshop_build_item <absolute path to workshop.vdf>` in an authenticated session. Use the same item IDs for future updates. To update the Russian description, set the update language to `russian` and submit the Russian text in its own update. Use English for the default description. [Steamworks localization API](https://partner.steamgames.com/doc/api/ISteamUGC#SetItemUpdateLanguage)
+The generated VDF defaults to private visibility. SteamCMD can apply it with `workshop_build_item <absolute path to workshop.vdf>` in an authenticated session. Use the same item IDs for future updates. To update the Russian description, set the update language to `russian` and submit the Russian text in its own update. The default listing keeps the Russian section visible under any Steam language setting. [Steamworks localization API](https://partner.steamgames.com/doc/api/ISteamUGC#SetItemUpdateLanguage)
 
 ## Items
 

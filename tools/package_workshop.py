@@ -152,14 +152,15 @@ def stage_item(item, root, source, font_path, item_ids):
             shutil.copyfile(ROOT / "assets" / icon, icons / icon)
     shutil.copyfile(ROOT / "LICENSE", content / "LICENSE.txt")
     shutil.copyfile(source, content / "source.zip")
-    body = description(item, item_ids, "english")
+    russian = description(item, item_ids, "russian")
+    body = description(item, item_ids, "english") + "\n[h2]Описание на русском[/h2]\n" + russian
     (content / "README.txt").write_text(
         f"{item.title}\n\n{item.english}\n\n{REQUIREMENTS['english']}\n\nSource: {SOURCE_URL}\n", encoding="utf-8"
     )
     cover = output / "previewimage.png"
     preview(cover, item, font_path)
     (output / "description.txt").write_text(body, encoding="utf-8")
-    (output / "description.ru.txt").write_text(description(item, item_ids, "russian"), encoding="utf-8")
+    (output / "description.ru.txt").write_text(russian, encoding="utf-8")
     properties = {
         "appid": "784150",
         "publishedfileid": item_ids.get(item.slug, "0"),

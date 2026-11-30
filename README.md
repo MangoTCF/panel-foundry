@@ -1,5 +1,7 @@
 # Panel Foundry
 
+[Читать по-русски](README.ru.md)
+
 Panel Foundry is a UI library for Workers & Resources: Soviet Republic. It is also the shared dependency for The Republic Ledger and Housing Exchange. The three plugins support the 64-bit Steam game version 1.2.0.9 with TesmioLoader 0.4.6.
 
 ## Install from Workshop
