@@ -521,6 +521,7 @@ void bindCanvas(Object texture)
 
 constexpr float kColumnLeft = 40.f / 650;
 constexpr float kColumnRight = 616.f / 650;
+constexpr float kPaperHeader = 64.f;
 
 float menuColumnScale()
 {
@@ -539,10 +540,12 @@ int mainMenuColumn(WrsrGuiMenuColumn* out)
     const float screenWidth = static_cast<float>(field<int>(host->exeBase, profile::menu_width_rva));
     const float centerX = screenWidth * value(profile::menu_column_viewport_factor_rva) -
                           scale * value(profile::menu_column_left_offset_rva);
+    const float top = scale * value(profile::menu_column_center_y_rva) - height / 2;
     *out = {centerX + width * (kColumnLeft - 0.5f),
-            scale * value(profile::menu_column_center_y_rva) - height / 2,
+            top,
             width * (kColumnRight - kColumnLeft), height,
-            scale * value(profile::menu_column_title_y_rva)};
+            scale * value(profile::menu_column_title_y_rva),
+            top + kPaperHeader * scale * factor};
     return 1;
 }
 
@@ -570,10 +573,10 @@ int drawStock(WrsrGuiMenuStock kind, float x, float y, float width, float height
         drawPanel(x, y, width, height, tint, kColumnLeft, 0, kColumnRight, 1);
     } else if (kind == WRSR_GUI_MENU_PAPER && width > 64 * paperScale && height > 90 * paperScale) {
         const float columns[]{x, x + 32 * paperScale, x + width - 31 * paperScale, x + width};
-        const float rows[]{y, y + 64 * paperScale, y + height - 26 * paperScale, y + height};
+        const float rows[]{y, y + kPaperHeader * paperScale, y + height - 26 * paperScale, y + height};
         // Crop the transparent margins around the stock 1200 by 700 menu strip.
         constexpr float u[]{14.f / 1200, 46.f / 1200, 1145.f / 1200, 1176.f / 1200};
-        constexpr float v[]{0, 64.f / 700, 674.f / 700, 1};
+        constexpr float v[]{0, kPaperHeader / 700, 674.f / 700, 1};
         for (unsigned row = 0; row < 3; ++row) {
             for (unsigned col = 0; col < 3; ++col) {
                 drawPanel(columns[col], rows[row], columns[col + 1] - columns[col],
