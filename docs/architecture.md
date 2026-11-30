@@ -44,4 +44,4 @@ Panel Foundry exposes `wrsr.gui.menu` version 1 alongside `wrsr.gui`. `addAfterW
 
 For absolute icon paths, Panel Foundry reads the file and passes its bytes to the engine's texture decoder. The engine caches the icon under a short key. This lets a Workshop package keep icons next to its DLL.
 
-The inspector picks the smallest panel rectangle under the pointer. It shows a draw address if the game paints the same rectangle that frame. It also shows action IDs and tooltips for the residence relocation slot. Look up the recorded call RVA in the atlas to identify other controls and their owning routines. [Native GUI atlas](gui-map/README.md)
+The inspector picks the smallest panel rectangle under the pointer. It shows a draw address if the game paints the same rectangle that frame. It also shows action IDs and tooltips for the residence relocation slot. If another plugin owns the world GUI frame call, Panel Foundry skips the inspector and logs the conflict. Menu and toolbar services still load. Look up the recorded call RVA in the atlas to identify other controls and their owning routines. [Native GUI atlas](gui-map/README.md)

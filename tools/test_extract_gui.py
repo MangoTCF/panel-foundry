@@ -68,6 +68,13 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(self.image.get_data(patch["rva"], len(expected)), expected)
                 self.assertEqual(patch["rva"] + len(expected), patch["resume_rva"])
 
+    def test_inspector_call_is_guarded_at_install_instead_of_plugin_startup(self):
+        call = self.profile["patches"]["world_gui_call"]
+        for guard in self.profile["code_guards"]:
+            end = guard["rva"] + len(bytes.fromhex(guard["expected"]))
+            with self.subTest(guard=guard["name"]):
+                self.assertTrue(end <= call["rva"] or guard["rva"] >= call["resume_rva"])
+
     def test_game_update_with_shifted_data_reference_is_resolved(self):
         symbols = self.profile["symbols"]
         action = symbols["toolbar_activate"]

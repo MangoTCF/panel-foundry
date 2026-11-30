@@ -378,9 +378,10 @@ def collect_code_guards(image, symbols):
     guards = [guard(image, name, symbols[name], len(recipe.split()))
               for name, recipe in sorted(FUNCTION_ANCHORS.items())]
     for name, (_, offset, _, recipe) in sorted(SITE_ANCHORS.items()):
-        # Examples and independent consumers may attach to ordinary calls here.
+        # Optional consumers verify these call bytes when they install a hook.
+        # A mod can claim the inspector's frame call before Panel Foundry starts.
         if name in ("main_menu_dispatch_call", "main_menu_custom_game_label_call", "main_menu_footer_font_call",
-                    "main_menu_settings_label_call", "main_menu_item_shape"):
+                    "main_menu_settings_label_call", "main_menu_item_shape", "world_gui_call"):
             continue
         guards.append(guard(image, name, symbols[name] - offset, len(recipe.split())))
     # Only the three instructions after the label lookup carry the menu record ABI.

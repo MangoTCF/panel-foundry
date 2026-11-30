@@ -931,7 +931,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
 {
     host = loader;
     info->name = "Panel Foundry";
-    info->version = "0.4.0";
+    info->version = "0.4.1";
     if (!wrsr::detail::profileMatches(loader) ||
         !wrsr::detail::guardsMatch(loader, loader->exeBase, profile::image_size, profile::code_guards) ||
         !wrsr::detail::guardsMatch(loader, loader->engineModule, profile::engine_image_size, profile::engine_guards)) {
@@ -966,6 +966,8 @@ extern "C" __declspec(dllexport) int TsmPluginStart()
         hookDraw(0, observeDraw, nullptr);
         hookHit(0, observeHit, nullptr);
         hookLabel(0, observeLabel, nullptr);
+    } else {
+        host->log("wrsr.gui  inspector unavailable: could not attach to the world GUI frame");
     }
     const auto* metadata = static_cast<const WrsrModMetadataApi*>(
         host->consume(WRSR_MOD_METADATA_SERVICE, WRSR_MOD_METADATA_VERSION));
