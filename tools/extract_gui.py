@@ -21,6 +21,7 @@ IMPORTS = {
     "mouse_position": (ENGINE, "?GetMouseSolid@C3D_INPUT@@QEAA?AVC3DVECTOR3@@XZ"),
     "key_down": (ENGINE, "?GetKeyDown@C3D_INPUT@@QEAA_NH@Z"),
     "print_all_text": (ENGINE, "?PrintAllTexts@C3D_FONTMANAGER@@QEAAXPEAD@Z"),
+    "print_center_unicode": (ENGINE, "?PrintCenterUnicode@C3D_FONTMANAGER@@QEAAXPEAVC3D_FONT@@MMKPEB_WZZ"),
     "print_plain_text": (ENGINE, "?PrintLeftUnicodeNoArg@C3D_FONTMANAGER@@QEAAXPEAVC3D_FONT@@MMKPEB_W@Z"),
     "draw": (ENGINE, "?Draw@C3D_PANEL2D@@QEAAXMMMMM_N@Z"),
     "hit_test": (ENGINE, "?Collision@C3D_PANEL2D@@QEAA_NVC3DVECTOR3@@MM@Z"),
@@ -306,6 +307,23 @@ def extract(game):
     s["menu_width"] = target("menu_screen_shape", 0, "movd", 1)
     s["menu_height"] = target("menu_screen_shape", 15, "movd", 1)
     s["menu_font"] = target("menu_font_shape", 0, "mov", 1)
+    s["menu_heading_font"] = target("menu_heading_shape", 15, "mov", 1)
+    check_flow("save browser heading font manager", target("menu_heading_shape", 8, "lea", 1), s["menu_font_manager"])
+    check_flow("save browser heading renderer", target("menu_heading_shape", 60, "call"), s["print_center_unicode"])
+    # Recover the stock front-end panel dimensions and center from the native draw.
+    s["menu_column_scale"] = target("menu_column_layout", 0, "movss", 1)
+    check_flow("layout canvas panel", target("menu_column_layout", 8, "lea", 1), s["menu_panel"])
+    check_flow("layout viewport width", target("menu_column_layout", 15, "movd", 1), s["menu_width"])
+    s["menu_column_width"] = target("menu_column_layout", 26, "mulss", 1)
+    s["menu_column_size_factor"] = target("menu_column_layout", 58, "mulss", 1)
+    s["menu_column_height"] = target("menu_column_layout", 90, "mulss", 1)
+    check_flow("menu column height factor", target("menu_column_layout", 103, "mulss", 1), s["menu_column_size_factor"])
+    s["menu_column_center_y"] = target("menu_column_layout", 135, "mulss", 1)
+    s["menu_column_viewport_factor"] = target("menu_column_factors", 0, "movss", 1)
+    s["menu_column_left_offset"] = target("menu_column_factors", 22, "movss", 1)
+    check_flow("stock column title scale", target("menu_column_title", 14, "movss", 1), s["menu_column_scale"])
+    check_flow("stock column title font", target("menu_column_title", 22, "mov", 1), s["menu_heading_font"])
+    s["menu_column_title_y"] = target("menu_column_title", 32, "mulss", 1)
     s["main_menu_resume"] = end("main_menu_end")
     s["main_menu_stock_title_resume"] = end("main_menu_entry")
     s["main_menu_footer"] = s["main_menu_end"] + image.instruction(s["main_menu_end"], "inc").size
@@ -331,9 +349,14 @@ def extract(game):
     image.spelling(s["tutorial_tool"], "MoveResidents")
     for name in ("texture_manager", "language", "tutorial_flag", "engine_input", "gui_scale",
                  "world_engine", "world_ray_direction", "menu_panel", "menu_width", "menu_height",
-                 "menu_font_manager", "menu_font"):
+                 "menu_font_manager", "menu_font", "menu_heading_font", "menu_column_scale"):
         image.data_address(s[name], name, writable=True)
     for name in ("stock_tool_name", "stock_action_id", "tutorial_tool"):
+        image.data_address(s[name], name, writable=False)
+
+    for name in ("menu_column_width", "menu_column_height", "menu_column_size_factor",
+                 "menu_column_center_y", "menu_column_title_y", "menu_column_viewport_factor",
+                 "menu_column_left_offset"):
         image.data_address(s[name], name, writable=False)
 
     find_tool_owner = image.owner(s["find_tool"])
@@ -400,6 +423,11 @@ def get_offsets(game, engine, symbols):
     texture_signature = "40 53 55 56 41 56 48 81 ec d8 00 00 00 48 8b 05 ?? ?? ?? ?? 48 33 c4"
     engine.check("texture memory loader", texture_signature, memory_texture)
     symbols["engine_load_icon"] = memory_texture
+    measure = exports.get("?CalcRectLeftUnicodeNoArg@C3D_BITMAP_FONT@@UEAA?AUC3DRECT@@MMPEB_W@Z")
+    require(measure, "cannot find engine bitmap font measurement export")
+    measure_signature = "48 8b c4 53 57 48 81 ec ?? ?? ?? ?? 0f 29 70 d8 0f 29 78 c8 48 8b 05 ?? ?? ?? ??"
+    engine.check("bitmap font measurement", measure_signature, measure)
+    symbols["engine_measure_label"] = measure
     position = exports.get(IMPORTS["set_position"][1])
     dimensions = exports.get(IMPORTS["set_dimensions"][1])
     require(position and dimensions, "cannot find engine panel position and dimension exports")
@@ -423,6 +451,7 @@ def get_offsets(game, engine, symbols):
             "main menu: title does not follow an integral number of records")
     engine_guards = [
         guard(engine, "texture_memory", memory_texture, len(texture_signature.split())),
+        guard(engine, "bitmap_font_measurement", measure, len(measure_signature.split())),
         guard(engine, "panel_dimensions", dimensions, height_store + engine.instruction(height_store).size + 1 - dimensions),
         guard(engine, "panel_position", position, z_store + engine.instruction(z_store).size + 1 - position),
     ]

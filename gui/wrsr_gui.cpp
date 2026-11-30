@@ -1,6 +1,7 @@
 #include "wrsr_gui.h"
 #include "ui_locale.h"
 #include "menu.h"
+#include "menu_style.h"
 #include "native_calls.h"
 #include "profile_check.h"
 #include "../vendor/mod_metadata.h"
@@ -321,7 +322,7 @@ struct Canvas {
 Canvas canvases[kMaxMenuPages];
 unsigned canvasCount;
 const Canvas* currentCanvas;
-bool canvasInputReady, canvasEscapeDown;
+bool canvasInputReady, canvasEscapeDown, drawingCanvas;
 Object whiteTexture;
 
 int addCanvas(const char* id, WrsrGuiMenuDraw draw, void* user)
@@ -485,9 +486,9 @@ using EndPanel = void(*)(void*);
 using Text = void(*)(void*, void*, float, float, unsigned, const wchar_t*);
 using FlushText = void(*)(void*, const char*);
 
-void fill(float x, float y, float width, float height, unsigned color)
+void drawPanel(float x, float y, float width, float height, unsigned color,
+               float u0, float v0, float u1, float v1)
 {
-    if (width <= 0 || height <= 0) return;
     struct Color { float r, g, b, a; };
     constexpr float unit = 1.0f / 255;
     const Color rgba{((color >> 16) & 255) * unit, ((color >> 8) & 255) * unit,
@@ -497,8 +498,13 @@ void fill(float x, float y, float width, float height, unsigned color)
     setRectangle(panel, &rect);
     imported<void(*)(void*, const Color*)>(profile::set_panel_color_rva)(panel, &rgba);
     // The last native Draw flag commits the panel's color to the shader.
-    const WrsrGuiQuad quad{panel, 0, 0, 1, 1, 0, 1};
+    const WrsrGuiQuad quad{panel, u0, v0, u1, v1, 0, 1};
     nativeDraw(&quad);
+}
+
+void fill(float x, float y, float width, float height, unsigned color)
+{
+    if (width > 0 && height > 0) drawPanel(x, y, width, height, color, 0, 0, 1, 1);
 }
 
 void printText(float x, float y, unsigned color, const wchar_t* text)
@@ -513,11 +519,98 @@ void bindCanvas(Object texture)
     field<void(**)(void*, int, void*)>(texture, 0)[14](texture, 0, shader);
 }
 
+constexpr float kColumnLeft = 40.f / 650;
+constexpr float kColumnRight = 616.f / 650;
+
+float menuColumnScale()
+{
+    return field<float>(host->exeBase, profile::menu_column_scale_rva);
+}
+
+int mainMenuColumn(WrsrGuiMenuColumn* out)
+{
+    if (!drawingCanvas || !out) return 0;
+    const float scale = menuColumnScale();
+    if (!(scale > 0)) return 0;
+    const auto value = [](unsigned rva) { return field<float>(host->exeBase, rva); };
+    const float factor = value(profile::menu_column_size_factor_rva);
+    const float width = scale * value(profile::menu_column_width_rva) * factor;
+    const float height = scale * value(profile::menu_column_height_rva) * factor;
+    const float screenWidth = static_cast<float>(field<int>(host->exeBase, profile::menu_width_rva));
+    const float centerX = screenWidth * value(profile::menu_column_viewport_factor_rva) -
+                          scale * value(profile::menu_column_left_offset_rva);
+    *out = {centerX + width * (kColumnLeft - 0.5f),
+            scale * value(profile::menu_column_center_y_rva) - height / 2,
+            width * (kColumnRight - kColumnLeft), height,
+            scale * value(profile::menu_column_title_y_rva)};
+    return 1;
+}
+
+int drawStock(WrsrGuiMenuStock kind, float x, float y, float width, float height, unsigned tint)
+{
+    constexpr const char* paths[]{
+        "menu/strip_wide.png",
+        "menu/strip.png",
+        "editor/previous_page.png",
+        "editor/next_page.png",
+        "editor/button_minus.png",
+        "editor/button_plus.png",
+    };
+    constexpr auto count = sizeof(paths) / sizeof(*paths);
+    static Object textures[count];
+    const auto index = static_cast<unsigned>(kind);
+    if (!drawingCanvas || index >= count || width <= 0 || height <= 0) return 0;
+    auto& texture = textures[index];
+    if (!texture) texture = loadIcon(paths[index]);
+    if (!texture) return 0;
+
+    bindCanvas(texture);
+    const float paperScale = menuColumnScale() * field<float>(host->exeBase, profile::menu_column_size_factor_rva);
+    if (kind == WRSR_GUI_MENU_COLUMN) {
+        drawPanel(x, y, width, height, tint, kColumnLeft, 0, kColumnRight, 1);
+    } else if (kind == WRSR_GUI_MENU_PAPER && width > 64 * paperScale && height > 90 * paperScale) {
+        const float columns[]{x, x + 32 * paperScale, x + width - 31 * paperScale, x + width};
+        const float rows[]{y, y + 64 * paperScale, y + height - 26 * paperScale, y + height};
+        // Crop the transparent margins around the stock 1200 by 700 menu strip.
+        constexpr float u[]{14.f / 1200, 46.f / 1200, 1145.f / 1200, 1176.f / 1200};
+        constexpr float v[]{0, 64.f / 700, 674.f / 700, 1};
+        for (unsigned row = 0; row < 3; ++row) {
+            for (unsigned col = 0; col < 3; ++col) {
+                drawPanel(columns[col], rows[row], columns[col + 1] - columns[col],
+                          rows[row + 1] - rows[row], tint, u[col], v[row], u[col + 1], v[row + 1]);
+            }
+        }
+    } else {
+        drawPanel(x, y, width, height, tint, 0, 0, 1, 1);
+    }
+    bindCanvas(whiteTexture);
+    return 1;
+}
+
 void flushCanvas()
 {
     imported<FlushText>(profile::print_all_text_rva)(addr(profile::menu_font_manager_rva),
         reinterpret_cast<const char*>(addr(profile::menu_font_shader_rva)));
 }
+
+int stockHeading(float centerX, float y, const wchar_t* text)
+{
+    if (!drawingCanvas || !text) return 0;
+    const auto font = field<void*>(host->exeBase, profile::menu_heading_font_rva);
+    if (!font) return 0;
+    struct Bounds { int left, top, right, bottom; };
+    // Use the bitmap font's own glyph bounds and join the normal canvas text batch.
+    using Measure = void(*)(void*, Bounds*, float, float, const wchar_t*);
+    const auto measure = reinterpret_cast<Measure>(
+        static_cast<Object>(host->engineModule) + profile::engine_measure_label_rva);
+    Bounds bounds{};
+    measure(font, &bounds, 0, 0, text);
+    imported<Text>(profile::print_plain_text_rva)(addr(profile::menu_font_manager_rva),
+        font, centerX - (bounds.left + bounds.right) / 2.f, y, 0xffffffff, text);
+    return 1;
+}
+
+const WrsrGuiMenuStyleApi styleApi{sizeof(WrsrGuiMenuStyleApi), drawStock, stockHeading, mainMenuColumn};
 
 bool sameRectangle(const WrsrGuiRect& a, const WrsrGuiRect& b)
 {
@@ -858,7 +951,9 @@ extern "C" void guiDrawMenuCanvas()
         if (whiteTexture) {
             begin(panel, nullptr, false);
             bindCanvas(whiteTexture);
+            drawingCanvas = true;
             currentCanvas->draw(currentCanvas->user, &frame);
+            drawingCanvas = false;
             imported<EndPanel>(profile::end_panel_rva)(panel);
             flushCanvas();
         }
@@ -931,7 +1026,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
 {
     host = loader;
     info->name = "Panel Foundry";
-    info->version = "0.4.1";
+    info->version = "0.4.2";
     if (!wrsr::detail::profileMatches(loader) ||
         !wrsr::detail::guardsMatch(loader, loader->exeBase, profile::image_size, profile::code_guards) ||
         !wrsr::detail::guardsMatch(loader, loader->engineModule, profile::engine_image_size, profile::engine_guards)) {
@@ -949,6 +1044,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
     popupSupported = checkAdapter(popupSite);
     return host->provide(WRSR_GUI_SERVICE, WRSR_GUI_VERSION, &api) &&
         host->provide(WRSR_GUI_MENU_SERVICE, WRSR_GUI_MENU_VERSION, &menuApi) &&
+        host->provide(WRSR_GUI_MENU_STYLE_SERVICE, WRSR_GUI_MENU_STYLE_VERSION, &styleApi) &&
         host->provide(WRSR_GUI_LOCALE_SERVICE, WRSR_GUI_LOCALE_VERSION, &localeApi) && provideConstruction(host) ? 0 : 1;
 }
 
