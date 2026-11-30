@@ -98,6 +98,18 @@ fn main() {
     println!("WrsrGuiMenuApi.size {}", offset_of!(MenuApi, size));
     println!("WrsrGuiMenuApi.addAfterWorkshop {}", offset_of!(MenuApi, add_after_workshop));
     println!("WrsrGuiMenuApi.addCanvas {}", offset_of!(MenuApi, add_canvas));
+    println!("WrsrGuiMenuColumn {}", size_of::<MenuColumn>());
+    println!("WrsrGuiMenuColumn.x {}", offset_of!(MenuColumn, x));
+    println!("WrsrGuiMenuColumn.y {}", offset_of!(MenuColumn, y));
+    println!("WrsrGuiMenuColumn.width {}", offset_of!(MenuColumn, width));
+    println!("WrsrGuiMenuColumn.height {}", offset_of!(MenuColumn, height));
+    println!("WrsrGuiMenuColumn.headingY {}", offset_of!(MenuColumn, heading_y));
+    println!("WrsrGuiMenuColumn.contentY {}", offset_of!(MenuColumn, content_y));
+    println!("WrsrGuiMenuStyleApi {}", size_of::<MenuStyleApi>());
+    println!("WrsrGuiMenuStyleApi.size {}", offset_of!(MenuStyleApi, size));
+    println!("WrsrGuiMenuStyleApi.draw {}", offset_of!(MenuStyleApi, draw));
+    println!("WrsrGuiMenuStyleApi.heading {}", offset_of!(MenuStyleApi, heading));
+    println!("WrsrGuiMenuStyleApi.mainMenuColumn {}", offset_of!(MenuStyleApi, main_menu_column));
     println!("WrsrGuiRect {}", size_of::<Rect>());
     println!("WrsrGuiRect.x {}", offset_of!(Rect, x));
     println!("WrsrGuiRect.y {}", offset_of!(Rect, y));

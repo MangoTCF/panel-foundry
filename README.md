@@ -31,7 +31,7 @@ To install a local build, copy `build/wrsr_gui.dll` to `tesmioloader/plugins/`. 
 - [UI map](docs/gui-map/README.md) and [extractor](docs/extractor.md)
 - [Bindings for C, C++, Rust and Python](docs/bindings.md)
 - [Construction palette and UI language APIs](docs/construction.md)
-- [C++ example](examples/gui_probe.cpp)
+- [Buildable examples for menus, residence toolbars and the construction palette](examples/README.md)
 - [Workshop packaging](docs/workshop.md)
 
 The library is GPL-3.0. The API header in `vendor/` comes from [TesmioLoader](https://github.com/MaxLegend/TesmioLoader) under the same license.

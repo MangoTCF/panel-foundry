@@ -44,6 +44,18 @@ int main(void)
     OFFSET(WrsrGuiMenuApi, size);
     OFFSET(WrsrGuiMenuApi, addAfterWorkshop);
     OFFSET(WrsrGuiMenuApi, addCanvas);
+    SIZE(WrsrGuiMenuColumn);
+    OFFSET(WrsrGuiMenuColumn, x);
+    OFFSET(WrsrGuiMenuColumn, y);
+    OFFSET(WrsrGuiMenuColumn, width);
+    OFFSET(WrsrGuiMenuColumn, height);
+    OFFSET(WrsrGuiMenuColumn, headingY);
+    OFFSET(WrsrGuiMenuColumn, contentY);
+    SIZE(WrsrGuiMenuStyleApi);
+    OFFSET(WrsrGuiMenuStyleApi, size);
+    OFFSET(WrsrGuiMenuStyleApi, draw);
+    OFFSET(WrsrGuiMenuStyleApi, heading);
+    OFFSET(WrsrGuiMenuStyleApi, mainMenuColumn);
     SIZE(WrsrGuiRect);
     OFFSET(WrsrGuiRect, x);
     OFFSET(WrsrGuiRect, y);

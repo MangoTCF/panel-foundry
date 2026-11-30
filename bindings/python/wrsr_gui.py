@@ -6,7 +6,7 @@ import traceback
 
 __all__ = [
     "Anchor", "Visibility", "BuildingWindow", "Rect", "Quad", "HitTest",
-    "Call", "PopupBody", "MenuFrame", "Gui", "connect", "log",
+    "Call", "PopupBody", "MenuFrame", "MenuColumn", "MenuStock", "Gui", "connect", "log",
 ]
 
 Object = C.c_void_p
@@ -73,6 +73,19 @@ class MenuFrame(C.Structure):
         ("fill", C.CFUNCTYPE(None, Float, Float, Float, Float, UInt)),
         ("text", C.CFUNCTYPE(None, Float, Float, UInt, C.c_wchar_p)),
     ]
+
+
+class MenuStock(IntEnum):
+    PAPER = 0
+    COLUMN = 1
+    PREVIOUS = 2
+    NEXT = 3
+    DECREASE = 4
+    INCREASE = 5
+
+
+class MenuColumn(C.Structure):
+    _fields_ = [(name, Float) for name in ("x", "y", "width", "height", "heading_y", "content_y")]
 
 
 _MenuDraw = C.CFUNCTYPE(None, Object, C.POINTER(MenuFrame))
@@ -144,6 +157,22 @@ class _MenuApi(C.Structure):
 _EditTool = C.CFUNCTYPE(Int, C.c_char_p, C.c_char_p, C.c_char_p)
 
 
+class _MenuStyleApi(C.Structure):
+    _fields_ = [
+        ("size", Size),
+        ("draw", C.CFUNCTYPE(Int, Int, Float, Float, Float, Float, UInt)),
+        ("heading", C.CFUNCTYPE(Int, Float, Float, C.c_wchar_p)),
+        ("main_menu_column", C.CFUNCTYPE(Int, C.POINTER(MenuColumn))),
+    ]
+
+
+_STYLE_METHODS = {
+    "draw_menu_stock": "draw",
+    "menu_heading": "heading",
+    "main_menu_column": "main_menu_column",
+}
+
+
 class _ConstructionApi(C.Structure):
     _fields_ = [("size", Size), ("move_tool", _EditTool), ("add_stock_tool", _EditTool)]
 
@@ -211,7 +240,8 @@ def _protect(gui, label, fallback, callback):
 class Gui:
     """A versioned GUI service inside this game process."""
 
-    def __init__(self, address, logger_address=0, menu_address=0, construction_address=0, locale_address=0):
+    def __init__(self, address, logger_address=0, menu_address=0, construction_address=0,
+                 locale_address=0, style_address=0):
         if not address:
             raise RuntimeError("WRSR GUI service v1 is unavailable")
         self._api = _Api.from_address(address)
@@ -225,6 +255,8 @@ class Gui:
         self._construction = construction if construction and construction.size >= C.sizeof(_ConstructionApi) else None
         locale = _LocaleApi.from_address(locale_address) if locale_address else None
         self._locale = locale if locale and locale.size >= C.sizeof(_LocaleApi) else None
+        style = _MenuStyleApi.from_address(style_address) if style_address else None
+        self._style = style if style and style.size >= C.sizeof(_MenuStyleApi) else None
 
     def supports(self, name):
         """Report whether the provider exposes the named ABI method."""
@@ -234,6 +266,8 @@ class Gui:
             return bool(self._construction and getattr(self._construction, name))
         if name == "is_russian":
             return bool(self._locale and self._locale.is_russian)
+        if name in _STYLE_METHODS:
+            return bool(self._style and getattr(self._style, _STYLE_METHODS[name]))
         for field, field_type in _Api._fields_[1:]:
             if field == name:
                 end = getattr(_Api, name).offset + C.sizeof(field_type)
@@ -243,8 +277,23 @@ class Gui:
     def _method(self, name):
         if not self.supports(name):
             raise NotImplementedError(f"WRSR GUI provider does not expose {name}")
+        if name in _STYLE_METHODS:
+            return getattr(self._style, _STYLE_METHODS[name])
         api = self._menu if name in ("add_after_workshop", "add_canvas") else self._api
         return getattr(api, name)
+
+    def main_menu_column(self):
+        """Return stock menu bounds in a canvas callback, or None outside it."""
+        bounds = MenuColumn()
+        return bounds if self._method("main_menu_column")(C.byref(bounds)) else None
+
+    def draw_menu_stock(self, kind, x, y, width, height, tint=0xffffffff):
+        """Draw a MenuStock graphic during a canvas callback."""
+        return bool(self._method("draw_menu_stock")(MenuStock(kind), x, y, width, height, tint))
+
+    def menu_heading(self, center_x, y, text):
+        """Draw a centered stock heading during a canvas callback."""
+        return bool(self._method("menu_heading")(center_x, y, text))
 
     def log(self, message):
         if self._logger:
@@ -410,6 +459,7 @@ def connect():
         _default_gui = Gui(
             host.api_address, host.logger_address, getattr(host, "menu_api_address", 0),
             getattr(host, "construction_api_address", 0), getattr(host, "locale_api_address", 0),
+            getattr(host, "menu_style_address", 0),
         )
     return _default_gui
 

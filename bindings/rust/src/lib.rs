@@ -126,6 +126,47 @@ impl MenuApi {
     }
 }
 
+#[repr(u32)]
+#[derive(Clone, Copy)]
+pub enum MenuStock {
+    Paper = 0,
+    Column,
+    Previous,
+    Next,
+    Decrease,
+    Increase,
+}
+
+#[repr(C)]
+#[derive(Default)]
+pub struct MenuColumn {
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
+    pub heading_y: f32,
+    pub content_y: f32,
+}
+
+#[repr(C)]
+pub struct MenuStyleApi {
+    pub size: usize,
+    pub draw: Option<unsafe extern "C" fn(MenuStock, f32, f32, f32, f32, c_uint) -> c_int>,
+    pub heading: Option<unsafe extern "C" fn(f32, f32, *const Wide) -> c_int>,
+    pub main_menu_column: Option<unsafe extern "C" fn(*mut MenuColumn) -> c_int>,
+}
+
+impl MenuStyleApi {
+    /// Connect during TsmPluginStart. Use the methods from a menu canvas callback.
+    ///
+    /// # Safety
+    ///
+    /// The host and returned service must remain valid for 'a.
+    pub unsafe fn connect<'a>(host: *const TsmHost) -> Option<&'a Self> {
+        unsafe { connect_optional(host, c"wrsr.gui.menu.style") }
+    }
+}
+
 type EditTool = unsafe extern "C" fn(*const c_char, *const c_char, *const c_char) -> c_int;
 
 #[repr(C)]

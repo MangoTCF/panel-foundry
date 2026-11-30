@@ -32,6 +32,7 @@ Panel Foundry представляет собой библиотеку для п
 - [API меню и вызовов интерфейса](docs/architecture.md)
 - [Карта интерфейса](docs/gui-map/README.md) и [утилита поиска вызовов](docs/extractor.md)
 - [Привязки для C, C++, Rust и Python](docs/bindings.md)
+- [Готовые примеры меню, панели жилого здания и панели строительства](examples/README.md)
 - [API строительной панели и языка интерфейса](docs/construction.md)
 
 Код распространяется по [GPL-3.0](LICENSE).

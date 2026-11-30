@@ -111,6 +111,36 @@ private:
     const WrsrGuiMenuApi* api_;
 };
 
+class MenuStyle {
+public:
+    static MenuStyle connect(const TsmHost* host) { return MenuStyle(wrsr_gui_connect_menu_style(host)); }
+    explicit MenuStyle(const WrsrGuiMenuStyleApi* api) : api_(api) {}
+    explicit operator bool() const
+    {
+        return api_ && api_->size >= sizeof(WrsrGuiMenuStyleApi) &&
+               api_->draw && api_->heading && api_->mainMenuColumn;
+    }
+
+    bool main_menu_column(WrsrGuiMenuColumn& bounds) const
+    {
+        return *this && api_->mainMenuColumn(&bounds);
+    }
+
+    bool draw(WrsrGuiMenuStock kind, float x, float y, float width, float height,
+              unsigned tint = 0xffffffff) const
+    {
+        return *this && api_->draw(kind, x, y, width, height, tint);
+    }
+
+    bool heading(float center_x, float y, const wchar_t* text) const
+    {
+        return *this && api_->heading(center_x, y, text);
+    }
+
+private:
+    const WrsrGuiMenuStyleApi* api_;
+};
+
 class Construction {
 public:
     static Construction connect(const TsmHost* host)

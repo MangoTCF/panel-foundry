@@ -22,6 +22,8 @@ def c_layout(c_report):
         "WrsrGuiMenuPage": gui._MenuPage,
         "WrsrGuiMenuFrame": gui.MenuFrame,
         "WrsrGuiMenuApi": gui._MenuApi,
+        "WrsrGuiMenuColumn": gui.MenuColumn,
+        "WrsrGuiMenuStyleApi": gui._MenuStyleApi,
         "WrsrGuiRect": gui.Rect,
         "WrsrGuiQuad": gui.Quad,
         "WrsrGuiHitTest": gui.HitTest,
@@ -178,7 +180,45 @@ def fake_client():
     assert messages[3:] == [0], messages
 
 
+def menu_style():
+    api = gui._Api()
+    api.size = C.sizeof(api)
+    client = gui.Gui(C.addressof(api))
+    assert not client.supports("main_menu_column")
+
+    style = gui._MenuStyleApi()
+    style.size = C.sizeof(style)
+    calls = []
+    types = dict(gui._MenuStyleApi._fields_)
+
+    @types["main_menu_column"]
+    def column(out):
+        out[0] = gui.MenuColumn(120, 260, 340, 430, 280, 306)
+        return 1
+
+    @types["draw"]
+    def draw(*args):
+        calls.append(args)
+        return 1
+
+    @types["heading"]
+    def heading(*args):
+        calls.append(args)
+        return 1
+
+    style.main_menu_column = column
+    style.draw = draw
+    style.heading = heading
+    client = gui.Gui(C.addressof(api), style_address=C.addressof(style))
+    bounds = client.main_menu_column()
+    assert bounds.content_y == 306
+    assert client.draw_menu_stock(gui.MenuStock.COLUMN, bounds.x, bounds.y, bounds.width, bounds.height)
+    assert client.menu_heading(bounds.x + bounds.width / 2, bounds.heading_y, "Title")
+    assert calls == [(1, 120, 260, 340, 430, 0xffffffff), (290, 280, "Title")]
+
+
 if __name__ == "__main__":
     c_layout(Path(sys.argv[1]))
     fake_client()
+    menu_style()
     print("C, C++, Rust and Python bindings passed")

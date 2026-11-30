@@ -121,6 +121,19 @@ The optional `wrsr.gui.menu` service has its own v1 table. Register during `TsmP
 - **Rust** uses `MenuApi::connect(host)` and the `MenuFrame` callback structure. Labels and `text` take pointers to NUL-terminated UTF-16. [Rust bindings](../bindings/rust/src/lib.rs)
 - **Python** sets `after_workshop=True` on `add_main_menu_entry` and calls `add_canvas(id, draw)`. The callback receives a `MenuFrame`. Call `frame.fill(x, y, width, height, color)` and `frame.text(x, y, color, text)` during that callback. [Python bindings](../bindings/python/wrsr_gui.py)
 
+## Stock menu styling
+
+Consume `wrsr.gui.menu.style` version 1 with Panel Foundry 0.4.2 or later. Use it during a menu canvas draw callback. The stock column lookup gives the pane bounds, title position and start of the content area in canvas pixels. Draw the narrow column at those bounds or use the wide paper texture for an additional pane. Center headings with the game's menu font. [C ABI](../gui/menu_style.h)
+
+| Binding | Connect and draw |
+| --- | --- |
+| C | `wrsr_gui_connect_menu_style(host)`, then check and call `mainMenuColumn`, `draw` and `heading` |
+| C++ | `wrsr::MenuStyle::connect(host)`, then `main_menu_column`, `draw` and `heading` |
+| Rust | `MenuStyleApi::connect(host)`, then the optional `main_menu_column`, `draw` and `heading` function pointers |
+| Python | Use the updated embedded host and check `gui.supports("main_menu_column")`. Call `gui.main_menu_column()`, `gui.draw_menu_stock(...)` and `gui.menu_heading(...)`. |
+
+[Runnable C++ and Python samples](../examples/README.md) show how to use these methods with pointer hit tests and resizeable layouts.
+
 ## Construction palette and locale
 
 The optional construction service accepts native category and tool keys at plugin startup. A missing insertion key appends the tool when its value is null. Omit the argument in Python or C++, pass `NULL` in C, or use `None` in Rust. The locale service reports whether the effective game UI is Russian. Call it on the GUI thread. [Native contracts and example](construction.md)
