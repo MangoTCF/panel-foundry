@@ -3,6 +3,7 @@
 #include "menu.h"
 #include "menu_style.h"
 #include "toolbar_icon.h"
+#include "world_canvas.h"
 #include "native_calls.h"
 #include "profile_check.h"
 #include "../vendor/mod_metadata.h"
@@ -689,6 +690,177 @@ bool keyDown(int key)
     return imported<bool(*)(const void*, int)>(profile::key_down_rva)(addr(profile::engine_input_rva), key);
 }
 
+struct WinMessage {
+    void* window;
+    unsigned message;
+    size_t wParam;
+    long long lParam;
+};
+using DispatchMessage = long long(*)(const WinMessage*);
+DispatchMessage originalMessage;
+bool worldKeyboardCaptured, previousKeyboardState;
+bool windowKeys[256], windowPresses[256];
+wchar_t windowText[256];
+unsigned textRead, textWrite;
+
+template<class Fn> Fn engineCallback(unsigned rva)
+{
+    return reinterpret_cast<Fn>(static_cast<Object>(host->engineModule) + rva);
+}
+
+void captureWorldKeyboard(bool capture)
+{
+    if (worldKeyboardCaptured == capture) return;
+    const auto enabled = engineCallback<bool(*)(const void*)>(profile::engine_keyboard_enabled_rva);
+    const auto enable = engineCallback<void(*)(void*, bool)>(profile::engine_enable_keyboard_rva);
+    auto* input = addr(profile::engine_input_rva);
+    if (capture) {
+        previousKeyboardState = enabled(input);
+        enable(input, false);
+    } else {
+        enable(input, previousKeyboardState);
+        textRead = textWrite = 0;
+    }
+    worldKeyboardCaptured = capture;
+}
+
+long long worldInputMessage(const WinMessage* event)
+{
+    constexpr unsigned keyDownMessage = 0x100, keyUpMessage = 0x101, charMessage = 0x102;
+    constexpr unsigned killFocus = 0x8, destroy = 0x82;
+    const unsigned message = event->message;
+    if (message == keyDownMessage || message == keyUpMessage) {
+        const unsigned scan = static_cast<unsigned>((event->lParam >> 16) & 0x7f) |
+                              static_cast<unsigned>((event->lParam >> 17) & 0x80);
+        const bool down = message == keyDownMessage;
+        if (down && !windowKeys[scan]) windowPresses[scan] = true;
+        windowKeys[scan] = down;
+        if (worldKeyboardCaptured) return 0;
+    } else if (message == charMessage && worldKeyboardCaptured) {
+        const unsigned next = (textWrite + 1) % 256;
+        if (event->wParam && event->wParam <= 0xffff && next != textRead) {
+            windowText[textWrite] = static_cast<wchar_t>(event->wParam);
+            textWrite = next;
+        }
+        return 0;
+    } else if (message == killFocus || message == destroy) {
+        for (unsigned i = 0; i < 256; ++i) windowKeys[i] = windowPresses[i] = false;
+        textRead = textWrite = 0;
+        if (message == destroy) captureWorldKeyboard(false);
+    }
+    return originalMessage(event);
+}
+
+int worldKeyDown(int key)
+{
+    if (key < 0 || key >= 256) return 0;
+    return worldKeyboardCaptured ? windowKeys[key] : keyDown(key);
+}
+
+int worldKeyPressed(int key)
+{
+    if (key < 0 || key >= 256) return 0;
+    if (worldKeyboardCaptured) return windowPresses[key];
+    return imported<bool(*)(const void*, int)>(profile::key_press_rva)(addr(profile::engine_input_rva), key);
+}
+
+wchar_t worldReadCharacter()
+{
+    if (worldKeyboardCaptured) {
+        if (textRead == textWrite) return 0;
+        const auto value = windowText[textRead];
+        textRead = (textRead + 1) % 256;
+        return value;
+    }
+    const auto active = engineCallback<bool(*)(const void*)>(profile::engine_char_active_rva);
+    const auto read = engineCallback<wchar_t(*)(void*)>(profile::engine_read_char_rva);
+    auto* input = addr(profile::engine_input_rva);
+    return active(input) ? read(input) : 0;
+}
+
+struct WorldOverlay {
+    void* user;
+    unsigned (*update)(void*, void*, const WrsrGuiWorldFrame*);
+    void (*draw)(void*, void*, const WrsrGuiWorldFrame*);
+};
+
+WorldOverlay overlays[16];
+unsigned overlayCount;
+void (*originalWorld)(void*);
+
+void renderWorld(void* game)
+{
+    auto* input = addr(profile::engine_input_rva);
+    Point mouse{};
+    imported<Point*(*)(const void*, Point*)>(profile::mouse_position_rva)(input, &mouse);
+    WrsrGuiWorldFrame frame{
+        {static_cast<float>(field<int>(host->exeBase, profile::menu_width_rva)),
+         static_cast<float>(field<int>(host->exeBase, profile::menu_height_rva)),
+         mouse.x, mouse.y, imported<bool(*)(const void*)>(profile::read_left_press_rva)(input),
+         worldKeyPressed(1), fill, printText},
+        worldKeyDown, worldKeyPressed, worldReadCharacter,
+    };
+    const unsigned count = overlayCount;
+    unsigned visible = 0;
+    bool consumeKeys = false;
+    for (unsigned i = 0; i < count; ++i) {
+        const auto& overlay = overlays[i];
+        const unsigned flags = overlay.update(overlay.user, game, &frame);
+        if (flags & WRSR_GUI_WORLD_DRAW) visible |= 1u << i;
+        if (flags & WRSR_GUI_WORLD_CONSUME_KEYS) consumeKeys = true;
+        if ((flags & WRSR_GUI_WORLD_CONSUME_CLICK) && frame.canvas.clicked) {
+            imported<bool(*)(void*)>(profile::left_press_rva)(input);
+            frame.canvas.clicked = 0;
+        }
+    }
+    if (consumeKeys) {
+        const auto clear = engineCallback<bool(*)(void*, int)>(profile::engine_consume_key_rva);
+        for (int key = 1; key < 256; ++key) clear(input, key);
+    }
+    captureWorldKeyboard(visible && consumeKeys && originalMessage);
+    for (unsigned i = 0; i < 256; ++i) windowPresses[i] = false;
+    originalWorld(game);
+    if (!visible) return;
+    if (!whiteTexture) whiteTexture = loadIcon("editor/white.png");
+    if (!whiteTexture) return;
+
+    void* panel = addr(profile::menu_panel_rva);
+    WrsrGuiRect previous{};
+    getRectangle(panel, &previous);
+    imported<BeginPanel>(profile::begin_panel_rva)(panel, nullptr, false);
+    bindCanvas(whiteTexture);
+    drawingCanvas = true;
+    for (unsigned i = 0; i < count; ++i) {
+        const auto& overlay = overlays[i];
+        if (visible & (1u << i)) overlay.draw(overlay.user, game, &frame);
+    }
+    drawingCanvas = false;
+    imported<EndPanel>(profile::end_panel_rva)(panel);
+    setRectangle(panel, &previous);
+    flushCanvas();
+}
+
+int addWorldOverlay(void* user, unsigned (*update)(void*, void*, const WrsrGuiWorldFrame*),
+                    void (*draw)(void*, void*, const WrsrGuiWorldFrame*))
+{
+    if (!update || !draw || overlayCount == sizeof(overlays) / sizeof(*overlays)) return 0;
+    if (!originalWorld) {
+        void* original = nullptr;
+        if (!host->installInlineHook(addr(profile::world_gui_rva), reinterpret_cast<void*>(&renderWorld),
+            &original, profile::world_gui_bytes, sizeof(profile::world_gui_bytes), "Panel Foundry world canvas")) return 0;
+        originalWorld = reinterpret_cast<void(*)(void*)>(original);
+        void* dispatch = nullptr;
+        if (host->patchIat(host->exeModule, "USER32.dll", "DispatchMessageW",
+                           reinterpret_cast<void*>(&worldInputMessage), &dispatch, "Panel Foundry world text input")) {
+            originalMessage = reinterpret_cast<DispatchMessage>(dispatch);
+        }
+    }
+    overlays[overlayCount++] = {user, update, draw};
+    return 1;
+}
+
+const WrsrGuiWorldCanvasApi worldCanvasApi{sizeof(WrsrGuiWorldCanvasApi), addWorldOverlay};
+
 void drawInspector()
 {
     if (!whiteTexture) whiteTexture = loadIcon("editor/white.png");
@@ -1052,7 +1224,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
 {
     host = loader;
     info->name = "Panel Foundry";
-    info->version = "0.4.3";
+    info->version = "0.4.4";
     if (!wrsr::detail::profileMatches(loader) ||
         !wrsr::detail::guardsMatch(loader, loader->exeBase, profile::image_size, profile::code_guards) ||
         !wrsr::detail::guardsMatch(loader, loader->engineModule, profile::engine_image_size, profile::engine_guards)) {
@@ -1072,6 +1244,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
         host->provide(WRSR_GUI_MENU_SERVICE, WRSR_GUI_MENU_VERSION, &menuApi) &&
         host->provide(WRSR_GUI_MENU_STYLE_SERVICE, WRSR_GUI_MENU_STYLE_VERSION, &styleApi) &&
         host->provide(WRSR_GUI_TOOLBAR_ICON_SERVICE, WRSR_GUI_TOOLBAR_ICON_VERSION, &toolbarIconApi) &&
+        host->provide(WRSR_GUI_WORLD_CANVAS_SERVICE, WRSR_GUI_WORLD_CANVAS_VERSION, &worldCanvasApi) &&
         host->provide(WRSR_GUI_LOCALE_SERVICE, WRSR_GUI_LOCALE_VERSION, &localeApi) && provideConstruction(host) ? 0 : 1;
 }
 

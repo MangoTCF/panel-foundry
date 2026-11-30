@@ -46,6 +46,10 @@ Panel Foundry exposes `wrsr.gui.menu` version 1 alongside `wrsr.gui`. `addAfterW
 
 Canvas pages can consume the optional `wrsr.gui.menu.style` service at version 1. Call `mainMenuColumn` during the canvas callback to place a pane at the visible bounds of the stock main menu column. The extractor locates the native layout scale, sizing factors and heading position in the executable. `draw` paints stock paper, arrows and stepper buttons using the game's textures. Draw a wide paper pane at the returned top and height to align it with the main column. Use `heading` with the returned title position to draw centered text in the stock menu font. Place controls below the returned `contentY` so they clear the title strip at every scale. [Style C ABI](../gui/menu_style.h)
 
+## In-world overlays
+
+Consume `wrsr.gui.world.canvas` version 1 to register input and draw callbacks for the world HUD. The input callback receives a borrowed game pointer, pointer position, keyboard state and a method to read the game's pending Unicode character. Return the draw flag to paint that frame. A modal overlay may also consume the current mouse click and key presses before the stock HUD sees them. The draw callback can use the menu canvas and menu style services. [World canvas C ABI](../gui/world_canvas.h)
+
 For absolute icon paths, Panel Foundry reads the file and passes its bytes to the engine's texture decoder. The engine caches the icon under a short key. This lets a Workshop package keep icons next to its DLL.
 
 The inspector picks the smallest panel rectangle under the pointer. It shows a draw address if the game paints the same rectangle that frame. It also shows action IDs and tooltips for the residence relocation slot. If another plugin owns the world GUI frame call, Panel Foundry skips the inspector and logs the conflict. Menu and toolbar services still load. Look up the recorded call RVA in the atlas to identify other controls and their owning routines. [Native GUI atlas](gui-map/README.md)

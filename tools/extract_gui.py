@@ -20,6 +20,7 @@ IMPORTS = {
     "set_panel_color": (ENGINE, "?SetColor@C3D_PANEL2D@@QEAAXAEBVC3DFCOLOR@@@Z"),
     "mouse_position": (ENGINE, "?GetMouseSolid@C3D_INPUT@@QEAA?AVC3DVECTOR3@@XZ"),
     "key_down": (ENGINE, "?GetKeyDown@C3D_INPUT@@QEAA_NH@Z"),
+    "key_press": (ENGINE, "?GetKeyPress@C3D_INPUT@@QEAA_NH@Z"),
     "print_all_text": (ENGINE, "?PrintAllTexts@C3D_FONTMANAGER@@QEAAXPEAD@Z"),
     "print_center_unicode": (ENGINE, "?PrintCenterUnicode@C3D_FONTMANAGER@@QEAAXPEAVC3D_FONT@@MMKPEB_WZZ"),
     "print_plain_text": (ENGINE, "?PrintLeftUnicodeNoArg@C3D_FONTMANAGER@@QEAAXPEAVC3D_FONT@@MMKPEB_W@Z"),
@@ -37,7 +38,7 @@ IMPORTS = {
     "collision_bounds": (ENGINE, "?Collision2DBBox@C3D_BUILDING@@QEAA_NVC3DVECTOR3@@PEAH1HH_NM@Z"),
     "random": ("api-ms-win-crt-utility-l1-1-0.dll", "rand"),
 }
-PROLOGUE_SIZES = {"load_gui_textures": 16, "relocation_click": 16, "transfer_resident": 15}
+PROLOGUE_SIZES = {"load_gui_textures": 16, "relocation_click": 16, "transfer_resident": 15, "world_gui": 18}
 # These markers follow already anchored instructions. A menu makes repeated
 # entries using the same index and buffer calculation.
 NEAR_SITES = {
@@ -428,6 +429,20 @@ def get_offsets(game, engine, symbols):
     measure_signature = "48 8b c4 53 57 48 81 ec ?? ?? ?? ?? 0f 29 70 d8 0f 29 78 c8 48 8b 05 ?? ?? ?? ??"
     engine.check("bitmap font measurement", measure_signature, measure)
     symbols["engine_measure_label"] = measure
+    char_exports = {
+        "engine_char_active": ("?GetActCharActive@C3D_INPUT@@QEAA_NXZ", "0f b6 81 ?? ?? ?? ?? c3"),
+        "engine_read_char": ("?GetActChar@C3D_INPUT@@QEAA_WXZ", "0f b7 81 ?? ?? ?? ?? c6 81 ?? ?? ?? ?? 00 c3"),
+        "engine_consume_key": ("?GetKeyPressOff@C3D_INPUT@@QEAA_NH@Z", "48 63 c2 4c 8b c1 0f b6 8c 08 ?? ?? ?? ?? 42 c6 84 00 ?? ?? ?? ?? 00 0f b6 c1 c3"),
+        "engine_keyboard_enabled": ("?GetKeyboardEnabled@C3D_INPUT@@QEAA_NXZ", "0f b6 81 ?? ?? ?? ?? c3"),
+        "engine_enable_keyboard": ("?SetKeyboardEnabled@C3D_INPUT@@QEAAX_N@Z", "88 91 ?? ?? ?? ?? c3"),
+    }
+    char_guards = []
+    for name, (export, signature) in char_exports.items():
+        address = exports.get(export)
+        require(address, f"missing engine export {export}")
+        engine.check(name, signature, address)
+        symbols[name] = address
+        char_guards.append(guard(engine, name, address, len(signature.split())))
     position = exports.get(IMPORTS["set_position"][1])
     dimensions = exports.get(IMPORTS["set_dimensions"][1])
     require(position and dimensions, "cannot find engine panel position and dimension exports")
@@ -450,6 +465,7 @@ def get_offsets(game, engine, symbols):
     require((menu_title - menu_items) % menu_stride == 0,
             "main menu: title does not follow an integral number of records")
     engine_guards = [
+        *char_guards,
         guard(engine, "texture_memory", memory_texture, len(texture_signature.split())),
         guard(engine, "bitmap_font_measurement", measure, len(measure_signature.split())),
         guard(engine, "panel_dimensions", dimensions, height_store + engine.instruction(height_store).size + 1 - dimensions),
