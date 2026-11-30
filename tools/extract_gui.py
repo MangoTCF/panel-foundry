@@ -244,6 +244,10 @@ def extract(game):
         require(actual == expected, f"{name}: expected target 0x{expected:x}, found 0x{actual:x}")
 
     s = symbols
+    check_flow("construction factory call", target("construction_factory_call", 0, "call"), s["construction_factory"])
+    s["construction_append"] = target("construction_entry_append_call", 0, "call")
+    s["construction_bind"] = target("construction_entry_bind_call", 0, "call")
+    s["construction_categories"] = image.instruction(s["construction_category_vector"], "add").operands[1].imm
     check_flow("in-world GUI frame call", target("world_gui_call", 0, "call"), s["world_gui"])
     s["popup_body"] = s["popup_dispatch"] + 14
     stolen_sizes["popup_body"] = 24

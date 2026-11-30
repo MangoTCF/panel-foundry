@@ -113,8 +113,12 @@ bool boot(const Python& python, const WrsrGuiApi* gui)
 {
     PyObject* module = python.addModule("_wrsr_gui_host"); // borrowed
     const auto* menu = host->consume(WRSR_GUI_MENU_SERVICE, WRSR_GUI_MENU_VERSION);
+    const auto* construction = wrsr_gui_connect_construction(host);
+    const auto* locale = wrsr_gui_connect_locale(host);
     if (!module || !addPointer(python, module, "api_address", const_cast<WrsrGuiApi*>(gui)) ||
         (menu && !addPointer(python, module, "menu_api_address", const_cast<void*>(menu))) ||
+        (construction && !addPointer(python, module, "construction_api_address", const_cast<WrsrGuiConstructionApi*>(construction))) ||
+        (locale && !addPointer(python, module, "locale_api_address", const_cast<WrsrGuiLocaleApi*>(locale))) ||
         !addPointer(python, module, "logger_address", reinterpret_cast<void*>(&pythonLog))) return false;
 
     PyObject* bootstrap = python.importModule("wrsr_gui_bootstrap"); // owned

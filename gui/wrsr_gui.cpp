@@ -1,8 +1,9 @@
 #include "wrsr_gui.h"
+#include "ui_locale.h"
 #include "menu.h"
 #include "native_calls.h"
 #include "profile_check.h"
-#include "../mods/mod_browser/mod_metadata.h"
+#include "../vendor/mod_metadata.h"
 #include "../vendor/tesmio_api.h"
 
 extern "C" {
@@ -15,6 +16,8 @@ __declspec(dllimport) void* GetProcessHeap();
 __declspec(dllimport) void* HeapAlloc(void*, unsigned, size_t);
 __declspec(dllimport) int HeapFree(void*, unsigned, void*);
 }
+
+bool provideConstruction(const TsmHost* loader);
 
 using Byte = unsigned char;
 using Object = Byte*;
@@ -204,6 +207,20 @@ const wchar_t* labelAt(void* language, int id, unsigned site)
     if (inspectThisFrame) inspectLabel(site, text);
     return text;
 }
+
+int isRussian()
+{
+    if (!guiLanguage) return 0;
+    const auto fn = originalLabel ? originalLabel : imported<LabelFn>(kGetString);
+    const auto* text = fn(guiLanguage, 0x257);
+    if (!text) return 0;
+    constexpr wchar_t russianTitle[] = L":: Главное меню ::";
+    for (size_t i = 0; i < sizeof(russianTitle) / sizeof(*russianTitle); ++i)
+        if (text[i] != russianTitle[i]) return 0;
+    return 1;
+}
+
+const WrsrGuiLocaleApi localeApi{sizeof(WrsrGuiLocaleApi), isRussian};
 
 const wchar_t* label(void* language, int id)
 {
@@ -479,7 +496,8 @@ void fill(float x, float y, float width, float height, unsigned color)
     const WrsrGuiRect rect{x + width / 2, y + height / 2, 0, width, height};
     setRectangle(panel, &rect);
     imported<void(*)(void*, const Color*)>(profile::set_panel_color_rva)(panel, &rgba);
-    const WrsrGuiQuad quad{panel, 0, 0, 1, 1, 0, 0};
+    // The last native Draw flag commits the panel's color to the shader.
+    const WrsrGuiQuad quad{panel, 0, 0, 1, 1, 0, 1};
     nativeDraw(&quad);
 }
 
@@ -610,6 +628,7 @@ void drawInspector()
 
 int inspectWorld(void*, unsigned, WrsrGuiCall* call)
 {
+    void* const game = reinterpret_cast<void*>(call->integer[0]);
     static bool wasDown;
     const bool ctrl = keyDown(0x1d) || keyDown(0x9d);
     const bool shift = keyDown(0x2a) || keyDown(0x36);
@@ -624,7 +643,7 @@ int inspectWorld(void*, unsigned, WrsrGuiCall* call)
     hovered = {};
     drawSequence = 0;
     inspectThisFrame = true;
-    reinterpret_cast<void(*)(void*)>(call->target)(reinterpret_cast<void*>(call->integer[0]));
+    reinterpret_cast<void(*)(void*)>(call->target)(game);
     inspectThisFrame = false;
     drawInspector();
     return 0;
@@ -747,12 +766,17 @@ const WrsrGuiApi api{
 };
 const WrsrGuiMenuApi menuApi{sizeof(WrsrGuiMenuApi), addAfterWorkshop, addCanvas};
 constexpr WrsrModSetting guiSettings[]{
-    {L"Native toolbar", [](void*) -> const wchar_t* { return toolbarReady ? L"Available" : L"Unavailable"; }, nullptr},
-    {L"Native menu pages", [](void*) -> const wchar_t* { return menuPageReady ? L"Available" : L"Unavailable"; }, nullptr},
+    {L"Native toolbar", [](void*) -> const wchar_t* { return toolbarReady ? (isRussian() ? L"Доступна" : L"Available") : (isRussian() ? L"Недоступна" : L"Unavailable"); }, nullptr},
+    {L"Native menu pages", [](void*) -> const wchar_t* { return menuPageReady ? (isRussian() ? L"Доступны" : L"Available") : (isRussian() ? L"Недоступны" : L"Unavailable"); }, nullptr},
 };
 constexpr WrsrModMetadata guiMetadata{
     "wrsr_gui", L"Shared native GUI hooks and composition for TesmioLoader plugins.",
     nullptr, guiSettings, sizeof(guiSettings) / sizeof(guiSettings[0]),
+};
+constexpr WrsrModRussianText guiRussianText[]{
+    {guiMetadata.pluginId, guiMetadata.description, L"Общая библиотека для работы плагинов с интерфейсом игры."},
+    {guiMetadata.pluginId, guiSettings[0].name, L"Панель действий здания"},
+    {guiMetadata.pluginId, guiSettings[1].name, L"Страницы меню"},
 };
 } // namespace
 
@@ -907,7 +931,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
 {
     host = loader;
     info->name = "Panel Foundry";
-    info->version = "0.3.1";
+    info->version = "0.4.0";
     if (!wrsr::detail::profileMatches(loader) ||
         !wrsr::detail::guardsMatch(loader, loader->exeBase, profile::image_size, profile::code_guards) ||
         !wrsr::detail::guardsMatch(loader, loader->engineModule, profile::engine_image_size, profile::engine_guards)) {
@@ -924,7 +948,8 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
     canvasSupported = checkAdapter(canvasSite);
     popupSupported = checkAdapter(popupSite);
     return host->provide(WRSR_GUI_SERVICE, WRSR_GUI_VERSION, &api) &&
-        host->provide(WRSR_GUI_MENU_SERVICE, WRSR_GUI_MENU_VERSION, &menuApi) ? 0 : 1;
+        host->provide(WRSR_GUI_MENU_SERVICE, WRSR_GUI_MENU_VERSION, &menuApi) &&
+        host->provide(WRSR_GUI_LOCALE_SERVICE, WRSR_GUI_LOCALE_VERSION, &localeApi) && provideConstruction(host) ? 0 : 1;
 }
 
 extern "C" __declspec(dllexport) int TsmPluginStart()
@@ -945,5 +970,7 @@ extern "C" __declspec(dllexport) int TsmPluginStart()
     const auto* metadata = static_cast<const WrsrModMetadataApi*>(
         host->consume(WRSR_MOD_METADATA_SERVICE, WRSR_MOD_METADATA_VERSION));
     if (metadata && metadata->size >= offsetof(WrsrModMetadataApi, addInteger)) metadata->describe(&guiMetadata);
+    if (metadata && metadata->size >= sizeof(WrsrModMetadataApi))
+        for (const auto& text : guiRussianText) metadata->addRussianText(&text);
     return 0;
 }

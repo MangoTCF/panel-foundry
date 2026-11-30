@@ -120,3 +120,14 @@ The optional `wrsr.gui.menu` service has its own v1 table. Register during `TsmP
 - **C++** uses `wrsr::Menu::connect(host)`, `add_after_workshop` and `add_canvas`. [C++ header](../bindings/cpp/wrsr_gui.hpp)
 - **Rust** uses `MenuApi::connect(host)` and the `MenuFrame` callback structure. Labels and `text` take pointers to NUL-terminated UTF-16. [Rust bindings](../bindings/rust/src/lib.rs)
 - **Python** sets `after_workshop=True` on `add_main_menu_entry` and calls `add_canvas(id, draw)`. The callback receives a `MenuFrame`. Call `frame.fill(x, y, width, height, color)` and `frame.text(x, y, color, text)` during that callback. [Python bindings](../bindings/python/wrsr_gui.py)
+
+## Construction palette and locale
+
+The optional construction service accepts native category and tool keys at plugin startup. A missing insertion key appends the tool when its value is null. Omit the argument in Python or C++, pass `NULL` in C, or use `None` in Rust. The locale service reports whether the effective game UI is Russian. Call it on the GUI thread. [Native contracts and example](construction.md)
+
+| Binding | Construction | Russian UI |
+| --- | --- | --- |
+| C | `wrsr_gui_connect_construction(host)` | `wrsr_gui_connect_locale(host)` |
+| C++ | `wrsr::Construction::connect(host)` | `wrsr::is_russian(host)` |
+| Rust | `ConstructionApi::connect(host)` | `LocaleApi::connect(host)` |
+| Python | `gui.move_tool(...)`, `gui.add_stock_tool(...)` | `gui.is_russian()` |

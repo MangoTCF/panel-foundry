@@ -3,6 +3,9 @@
 # Each tuple has a mnemonic order or operand checked by extract_gui.py as needed.
 
 FUNCTION_ANCHORS = {
+    'construction_initialize': '48 8b c4 55 48 8d a8 18 fb ff ff 48 81 ec e0 05 00 00 48 c7 44 24 30 fe ff ff ff 48 89 58 08 48 89 70 10 48 89 78 18 4c 89 70 20',
+    'construction_factory': '48 89 4c 24 08 56 57 b8 38 ac 00 00 e8 ?? ?? ?? ?? 48 2b e0 48 c7 84 24 d0 52 00 00 fe ff ff ff 48 8b 05 ?? ?? ?? ?? 48 33 c4',
+
     'popup_dispatch': '40 53 48 83 ec 20 48 8b d9 e8 ?? ?? ?? ?? 48 8b 83 80 00 00 00 48 8b cb 48 85 c0 74 ?? ff d0 eb ?? e8 ?? ?? ?? ?? 8b 43 48 83 f8 01',
     'building_toolbar': '48 8b c4 55 56 57 41 54 41 55 41 56 41 57 48 8d a8 38 f2 ff ff 48 81 ec 90 0e 00 00 48 c7 85 90 02 00 00 fe ff ff ff 48 89 58 18 0f 29 70 b8 0f 29 78 a8 44 0f 29 40 98',
     'main_menu': '48 89 5c 24 08 57 48 83 ec 60 48 8b d9 ba 57 02 00 00 48 8d 0d ?? ?? ?? ?? ff 15 ?? ?? ?? ?? 48 8d 8b 5c 4e 00 00 48 2b c8',
@@ -16,6 +19,15 @@ FUNCTION_ANCHORS = {
 
 # (owner, offset from signature start, stolen size, masked byte signature)
 SITE_ANCHORS = {
+    'construction_factory_call': ('construction_initialize', 7, 5,
+        '48 8d 0d ?? ?? ?? ?? e8 ?? ?? ?? ?? 90 48 8d 4c 24 40 e8 ?? ?? ?? ?? 48 8b 8d'),
+    'construction_category_vector': ('construction_factory', 0, 0,
+        '48 05 68 c9 00 00 48 8b c8 e8 ?? ?? ?? ?? c7 44 24 30 00 00 00 00'),
+    'construction_entry_append_call': ('construction_factory', 15, 0,
+        '48 83 c0 50 48 8b 94 24 a8 03 00 00 48 8b c8 e8 ?? ?? ?? ?? 90 48 8d 8c 24 58 57 00 00'),
+    'construction_entry_bind_call': ('construction_factory', 23, 0,
+        '45 33 c9 41 b8 47 09 00 00 48 8b 8c 24 b8 03 00 00 48 8b d1 48 8b c8 e8 ?? ?? ?? ??'),
+
     'world_gui_call': ('world_gui_dispatch', 0x0, 5,
         'e8 ?? ?? ?? ?? 48 8d 8e 80 00 00 00 ff 15 ?? ?? ?? ?? 48 8b 0d ?? ?? ?? ?? 48 8b 01 ff 50 30 48 8b 0d ?? ?? ?? ?? 48 8b 01 ff 50 38 48 85 ff 0f 84 ?? ?? ?? ?? 48 8b cf e8'),
     'toolbar_insert': ('building_toolbar', 0x4c, 20,
@@ -71,6 +83,8 @@ SITE_ANCHORS = {
 }
 
 TARGET_GUARDS = {
+    'construction_append': '48 89 5c 24 08 57 48 83 ec 20 48 8b d9 48 8b fa 48 8b 49 08 48 3b d1 0f 83 ?? ?? ?? ?? 48 8b 03 48 3b c2 0f 87 ?? ?? ?? ?? 48 2b',
+    'construction_bind': '4c 8b dc 49 89 5b 18 49 89 6b 20 49 89 53 10 57 41 56 41 57 48 83 ec 20 48 8b 41 08 48 8b f9 48 89 41 10 45 8b f1 48 8b c8 45 8b f8',
     'relocation_highlight': '40 55 53 56 48 8d ac 24 e0 e5 ff ff b8 20 1b 00 00 e8 ?? ?? ?? ?? 48 2b e0 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 85 f0 19 00 00 48 8b f1 44 89 4c 24 30 8b 49 14 48 8b da 44 89 44 24 38',
     'popup_default_body': '4c 8b dc 55 53 56 49 8d ab d8 fd ff ff 48 81 ec 10 03 00 00 41 0f 29 7b c8 45 0f 29 53 98',
     'format_unicode': '4c 89 44 24 18 4c 89 4c 24 20 53 55 56 57 48 83 ec 38 49 8b f0 48 8d 6c 24 78 48 8b da 48 8b f9 e8 ?? ?? ?? ?? 48 89 6c 24 28 4c 8b ce 4c 8b c3 48 c7 44 24 20 00 00 00 00',

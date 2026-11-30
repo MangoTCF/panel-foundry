@@ -126,6 +126,79 @@ impl MenuApi {
     }
 }
 
+type EditTool = unsafe extern "C" fn(*const c_char, *const c_char, *const c_char) -> c_int;
+
+#[repr(C)]
+pub struct ConstructionApi {
+    pub size: usize,
+    pub move_tool: Option<EditTool>,
+    pub add_stock_tool: Option<EditTool>,
+}
+
+#[repr(C)]
+pub struct LocaleApi {
+    pub size: usize,
+    pub is_russian: Option<unsafe extern "C" fn() -> c_int>,
+}
+
+unsafe fn connect_optional<'a, Api>(host: *const TsmHost, service: &CStr) -> Option<&'a Api> {
+    let host = NonNull::new(host.cast_mut())?.as_ptr();
+    if (unsafe { (*host).struct_size } as usize)
+        < offset_of!(TsmHost, consume) + size_of::<Option<Consume>>()
+    {
+        return None;
+    }
+    let consume = unsafe { (*host).consume }?;
+    let raw = unsafe { consume(service.as_ptr(), 1) };
+    if raw.is_null() || (unsafe { raw.cast::<usize>().read() }) < size_of::<Api>() {
+        return None;
+    }
+    Some(unsafe { &*raw.cast::<Api>() })
+}
+
+impl ConstructionApi {
+    /// Connect during TsmPluginStart.
+    ///
+    /// # Safety
+    ///
+    /// The host and returned service must remain valid for 'a.
+    pub unsafe fn connect<'a>(host: *const TsmHost) -> Option<&'a Self> {
+        unsafe { connect_optional(host, c"wrsr.gui.construction") }
+    }
+
+    /// Queue a native palette reorder during TsmPluginStart.
+    pub fn move_tool(&self, category: &CStr, tool: &CStr, before: Option<&CStr>) -> bool {
+        self.move_tool.is_some_and(|edit| unsafe {
+            edit(category.as_ptr(), tool.as_ptr(), before.map_or(core::ptr::null(), CStr::as_ptr)) != 0
+        })
+    }
+
+    /// Queue an additional stock tool entry during TsmPluginStart.
+    pub fn add_stock_tool(&self, category: &CStr, tool: &CStr, before: Option<&CStr>) -> bool {
+        self.add_stock_tool.is_some_and(|edit| unsafe {
+            edit(category.as_ptr(), tool.as_ptr(), before.map_or(core::ptr::null(), CStr::as_ptr)) != 0
+        })
+    }
+}
+
+impl LocaleApi {
+    /// Connect during TsmPluginStart.
+    ///
+    /// # Safety
+    ///
+    /// The host and returned service must remain valid for 'a.
+    pub unsafe fn connect<'a>(host: *const TsmHost) -> Option<&'a Self> {
+        unsafe { connect_optional(host, c"wrsr.gui.locale") }
+    }
+
+    /// # Safety
+    ///
+    /// Call on the game's GUI thread.
+    pub unsafe fn is_russian(&self) -> bool {
+        self.is_russian.is_some_and(|check| unsafe { check() != 0 })
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Rect {

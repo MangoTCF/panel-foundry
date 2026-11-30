@@ -111,4 +111,34 @@ private:
     const WrsrGuiMenuApi* api_;
 };
 
+class Construction {
+public:
+    static Construction connect(const TsmHost* host)
+    {
+        return Construction(wrsr_gui_connect_construction(host));
+    }
+
+    explicit Construction(const WrsrGuiConstructionApi* api) : api_(api) {}
+    explicit operator bool() const { return api_ && api_->size >= sizeof(WrsrGuiConstructionApi); }
+
+    bool move(const char* category, const char* tool, const char* before = nullptr) const
+    {
+        return *this && api_->moveTool && api_->moveTool(category, tool, before);
+    }
+
+    bool add_stock(const char* category, const char* tool, const char* before = nullptr) const
+    {
+        return *this && api_->addStockTool && api_->addStockTool(category, tool, before);
+    }
+
+private:
+    const WrsrGuiConstructionApi* api_;
+};
+
+inline bool is_russian(const TsmHost* host)
+{
+    const auto* locale = wrsr_gui_connect_locale(host);
+    return locale && locale->isRussian && locale->isRussian();
+}
+
 } // namespace wrsr

@@ -38,6 +38,13 @@ typedef struct WrsrModIntegerSetting {
     void* user;
 } WrsrModIntegerSetting;
 
+typedef struct WrsrModRussianText {
+    const char* pluginId;
+    // Exact fallback string used in a registered description or setting label.
+    const wchar_t* english;
+    const wchar_t* russian;
+} WrsrModRussianText;
+
 typedef struct WrsrModMetadataApi {
     size_t size;
     // Call during TsmPluginStart. The strings, array and callbacks must outlive
@@ -46,6 +53,8 @@ typedef struct WrsrModMetadataApi {
     // Available when size covers this member. Register once in Start. Strings
     // and callbacks must outlive the game session.
     int (*addInteger)(const WrsrModIntegerSetting*);
+    // Optional. Call during Start and keep all strings alive for the session.
+    int (*addRussianText)(const WrsrModRussianText*);
 } WrsrModMetadataApi;
 
 #ifdef __cplusplus

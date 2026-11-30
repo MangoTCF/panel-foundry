@@ -141,6 +141,17 @@ class _MenuApi(C.Structure):
     ]
 
 
+_EditTool = C.CFUNCTYPE(Int, C.c_char_p, C.c_char_p, C.c_char_p)
+
+
+class _ConstructionApi(C.Structure):
+    _fields_ = [("size", Size), ("move_tool", _EditTool), ("add_stock_tool", _EditTool)]
+
+
+class _LocaleApi(C.Structure):
+    _fields_ = [("size", Size), ("is_russian", C.CFUNCTYPE(Int))]
+
+
 # Native registration outlives every Gui wrapper or script module reference.
 _registrations = []
 _default_gui = None
@@ -200,7 +211,7 @@ def _protect(gui, label, fallback, callback):
 class Gui:
     """A versioned GUI service inside this game process."""
 
-    def __init__(self, address, logger_address=0, menu_address=0):
+    def __init__(self, address, logger_address=0, menu_address=0, construction_address=0, locale_address=0):
         if not address:
             raise RuntimeError("WRSR GUI service v1 is unavailable")
         self._api = _Api.from_address(address)
@@ -210,11 +221,19 @@ class Gui:
         self._logger = _Log(logger_address) if logger_address else None
         menu = _MenuApi.from_address(menu_address) if menu_address else None
         self._menu = menu if menu and menu.size >= C.sizeof(_MenuApi) else None
+        construction = _ConstructionApi.from_address(construction_address) if construction_address else None
+        self._construction = construction if construction and construction.size >= C.sizeof(_ConstructionApi) else None
+        locale = _LocaleApi.from_address(locale_address) if locale_address else None
+        self._locale = locale if locale and locale.size >= C.sizeof(_LocaleApi) else None
 
     def supports(self, name):
         """Report whether the provider exposes the named ABI method."""
         if name in ("add_after_workshop", "add_canvas"):
             return bool(self._menu and getattr(self._menu, name))
+        if name in ("move_tool", "add_stock_tool"):
+            return bool(self._construction and getattr(self._construction, name))
+        if name == "is_russian":
+            return bool(self._locale and self._locale.is_russian)
         for field, field_type in _Api._fields_[1:]:
             if field == name:
                 end = getattr(_Api, name).offset + C.sizeof(field_type)
@@ -283,6 +302,22 @@ class Gui:
             return False
         _registrations.append((name, bridge))
         return True
+
+    def move_tool(self, category, tool, before=None):
+        """Queue a reorder when the native compact construction palette is built."""
+        if not self.supports("move_tool"):
+            return False
+        return bool(self._construction.move_tool(_narrow(category), _narrow(tool), _narrow(before) if before else None))
+
+    def add_stock_tool(self, category, tool, before=None):
+        """Queue a stock tool in another native category."""
+        if not self.supports("add_stock_tool"):
+            return False
+        return bool(self._construction.add_stock_tool(_narrow(category), _narrow(tool), _narrow(before) if before else None))
+
+    def is_russian(self):
+        """Read the effective game language on the GUI thread."""
+        return self.supports("is_russian") and bool(self._locale.is_russian())
 
     def open_main_menu_page(self, id):
         return bool(self._method("open_main_menu_page")(_narrow(id)))
@@ -372,7 +407,10 @@ def connect():
             import _wrsr_gui_host as host
         except ImportError as error:
             raise RuntimeError("start scripts through the WRSR GUI Python TesmioLoader plugin") from error
-        _default_gui = Gui(host.api_address, host.logger_address, getattr(host, "menu_api_address", 0))
+        _default_gui = Gui(
+            host.api_address, host.logger_address, getattr(host, "menu_api_address", 0),
+            getattr(host, "construction_api_address", 0), getattr(host, "locale_api_address", 0),
+        )
     return _default_gui
 
 
