@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workers &amp; Resources GUI map</title>
+<style>
+:root {
+    color-scheme: dark;
+    font: 16px/1.5 system-ui, sans-serif;
+    --bg: #161714;
+    --pane: #20211d;
+    --raised: #2d2e28;
+    --ink: #f1ebdf;
+    --muted: #c3bcac;
+    --edge: #46463a;
+    --accent: #edbd79;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+main { max-width: 74rem; margin: auto; padding: 2.5rem clamp(1rem, 4vw, 3rem); }
+h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+h2 { font-size: 1.05rem; margin: 0; }
+h3 { color: var(--muted); font-size: .92rem; margin: 1.35rem 0 .5rem; }
+p { margin: .65rem 0; }
+a { color: var(--accent); }
+code { color: var(--accent); font: .88em ui-monospace, monospace; }
+.muted { color: var(--muted); }
+.controls { display: flex; gap: .8rem; flex-wrap: wrap; margin: 1.6rem 0 1rem; }
+label { display: flex; flex-direction: column; gap: .2rem; }
+#query-label { flex: 1 1 20rem; }
+input, select, button {
+    font: inherit;
+    color: var(--ink);
+    background: var(--pane);
+    border: 1px solid var(--edge);
+    border-radius: .3rem;
+    padding: .48rem .65rem;
+}
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+nav { display: flex; gap: .45rem; flex-wrap: wrap; }
+nav button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+details { border: 1px solid var(--edge); border-radius: .35rem; margin: .55rem 0; background: var(--pane); }
+summary { cursor: pointer; padding: .65rem .85rem; }
+summary small { color: var(--muted); margin-left: .65rem; }
+.detail { padding: 0 .85rem 1rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: .5rem .55rem; border-bottom: 1px solid var(--edge); vertical-align: top; text-align: left; }
+th { color: var(--muted); font-size: .84rem; }
+td:nth-child(1) { white-space: nowrap; }
+td p { margin: .25rem 0; }
+.scroll { overflow-x: auto; }
+.pager { display: flex; align-items: center; gap: .6rem; margin: .75rem 0; flex-wrap: wrap; }
+ul { margin: .4rem 0; padding-left: 1.3rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Workers &amp; Resources GUI map</h1>
+<p class="muted" id="overview"></p>
+</header>
+<nav aria-label="Map views" id="tabs"></nav>
+<div class="controls">
+<label id="query-label" for="query">Search names, labels, instructions, or hex RVAs
+<input type="search" id="query" placeholder="e.g. trolleybus, Collision, 0x72ede0"></label>
+<label for="filter" id="filter-label">Filter
+<select id="filter"></select></label>
+</div>
+<p id="count" class="muted" aria-live="polite"></p>
+<div id="results"></div>
+<div class="pager">
+<button type="button" id="prev">Previous</button>
+<button type="button" id="next">Next</button>
+</div>
+</main>
+<script type="application/json" id="data">/*__GUI_DATA__*/</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const byId = id => document.getElementById(id);
+const labels = {static: "Static", runtime: "Runtime", inferred: "Inferred", mapped: "Mapped",
+                linked: "Related by call", open: "Unassigned"};
+const tabs = {surfaces: "Named surfaces", groups: "All code groups", sites: "All native sites"};
+const hex = n => "0x" + n.toString(16);
+const node = (tag, text, cls) => {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+};
+const number = n => n.toLocaleString("en");
+const leaf = (address, mode) => {
+    const a = node("a", hex(address));
+    a.href = "#" + new URLSearchParams({view: mode, q: hex(address)});
+    return a;
+};
+const surfaces = Object.fromEntries(data.surfaces.map(s => [s.id, s]));
+const coverage = data.coverage.groups.map(r => `${number(r.groups)} ${labels[r.status].toLowerCase()}`).join(" · ");
+byId("overview").textContent = `Build ${data.build.map_build} · ${number(data.surfaces.length)} named surfaces · ${number(data.sites.length)} native sites · ${coverage}`;
+const fields = {
+    surfaces: s => [s.id, s.title, s.domain, s.evidence, s.notes, s.status,
+                    ...s.owners.flatMap(x => [hex(x.rva), hex(x.owner)]),
+                    ...s.anchors.flatMap(a => [hex(a.rva), a.role, a.symbol, a.label, a.catalog_label, a.instruction])],
+    groups: g => [hex(g.owner), g.action_ids, g.coverage, ...g.clues.flatMap(([text, rva]) => [text, hex(rva)]),
+                  ...g.links.map(x => surfaces[x.surface_id].title)],
+    sites: s => [hex(s[0]), hex(s[1]), hex(s[2]), s[3], s[4], s[5], s[6]],
+};
+const searchText = Object.fromEntries(Object.keys(tabs).map(key => [key, data[key].map(e => fields[key](e).join(" ").toLowerCase())]));
+const statuses = view => {
+    if (view === "surfaces") return [...new Set(data.surfaces.map(s => s.domain))].sort();
+    if (view === "groups") return ["mapped", "inferred", "linked", "open"];
+    return [...new Set(data.sites.map(s => s[3]))].sort();
+};
+let view = "surfaces";
+let page = 0;
+const pageSize = 40;
+let selected = [];
+const buttons = {};
+for (const [mode, title] of Object.entries(tabs)) {
+    const button = node("button", title);
+    button.type = "button";
+    button.addEventListener("click", () => {
+        setView(mode);
+        search();
+    });
+    byId("tabs").append(button);
+    buttons[mode] = button;
+}
+function setView(nextView, filter = "") {
+    view = nextView;
+    for (const [mode, button] of Object.entries(buttons)) button.setAttribute("aria-pressed", mode === view);
+    const select = byId("filter");
+    select.replaceChildren(new Option("All", ""));
+    for (const state of statuses(view)) select.add(new Option(labels[state] || state, state));
+    if (statuses(view).includes(filter)) select.value = filter;
+}
+function groupSites(ownerLine) {
+    const a = node("a", "All sites in " + hex(ownerLine));
+    a.href = "#" + new URLSearchParams({view: "sites", q: hex(ownerLine)});
+    return a;
+}
+function disclosure(title, meta) {
+    const card = node("details");
+    const head = node("summary", title);
+    head.append(node("small", meta));
+    const detail = node("div", null, "detail");
+    card.append(head, detail);
+    return [card, detail];
+}
+function table(headings, content) {
+    const box = node("div", null, "scroll");
+    const el = node("table");
+    const head = node("thead");
+    const header = node("tr");
+    for (const title of headings) header.append(node("th", title));
+    head.append(header);
+    const tbody = node("tbody");
+    for (const cells of content) {
+        const row = node("tr");
+        for (const value of cells) {
+            const cell = node("td");
+            if (typeof value === "string") cell.textContent = value;
+            else cell.append(value);
+            row.append(cell);
+        }
+        tbody.append(row);
+    }
+    el.append(head, tbody);
+    box.append(el);
+    return box;
+}
+function showSurface(s) {
+    const [card, detail] = disclosure(s.title, s.domain + " · " + labels[s.status]);
+    detail.append(node("p", s.evidence));
+    if (s.notes) detail.append(node("p", s.notes, "muted"));
+    if (s.owners.length) {
+        const owners = node("p", "Code groups ");
+        for (const owner of s.owners) owners.append(leaf(owner.owner, "groups"), " ");
+        detail.append(owners);
+    }
+    if (s.anchors.length) detail.append(table(["Instruction RVA", "Role", "Evidence"], s.anchors.map(a => {
+        const proof = node("div");
+        proof.append(node("p", a.catalog_label || a.label || a.symbol || a.kind), node("code", a.instruction));
+        proof.append(node("p", a.bytes, "muted"));
+        if (a.adapter) proof.append(node("p", "GUI library adapter · " + a.adapter, "muted"));
+        return [!["call edge", "code", "resource"].includes(a.kind) ? leaf(a.rva, "sites") : node("code", hex(a.rva)), a.role, proof];
+    })));
+    return card;
+}
+function showGroup(g) {
+    const [card, detail] = disclosure(hex(g.owner), `${labels[g.coverage]} · ${g.sites} native sites · ${g.panel_ops} panel · ${g.input_ops} input`);
+    detail.append(groupSites(g.owner));
+    const exact = data.surfaces.filter(s => s.owners.some(o => o.owner === g.owner));
+    const relations = g.links.map(x => [surfaces[x.surface_id], x.direction, x.call_rva, x.call_count]);
+    if (exact.length || relations.length) {
+        const list = node("ul");
+        for (const [s, relation, rva, count] of [...exact.map(s => [s, labels[s.status]]), ...relations]) {
+            const url = node("a", s.title);
+            url.href = "#" + new URLSearchParams({view: "surfaces", q: s.id});
+            const entry = node("li");
+            entry.append(url, " · " + relation + (rva ? ` at ${hex(rva)} (${count})` : ""));
+            list.append(entry);
+        }
+        detail.append(node("h3", "Surface relationships"), list);
+    }
+    if (g.clues.length) {
+        detail.append(node("h3", "Recovered labels and action IDs"));
+        detail.append(table(["Instruction RVA", "Label or action"], g.clues.map(([text, rva]) => [leaf(rva, "sites"), text])));
+    }
+    if (g.references.length) {
+        detail.append(node("h3", "Function address references"));
+        detail.append(table(["Instruction RVA", "Referencing group", "Observed assignment"], g.references.map(ref =>
+            [node("code", hex(ref.rva)), node("code", hex(ref.owner)),
+             ref.field_store == null ? "" : `Field +${hex(ref.field_offset)} at ${hex(ref.field_store)}`])));
+    }
+    return card;
+}
+function render() {
+    const results = byId("results");
+    results.replaceChildren();
+    const start = page * pageSize;
+    const subset = selected.slice(start, start + pageSize);
+    byId("count").textContent = subset.length
+        ? `${number(start + 1)}–${number(start + subset.length)} of ${number(selected.length)}`
+        : "No matches";
+    if (view === "sites" && subset.length) {
+        results.append(table(["Instruction RVA", "Code group", "Primitive", "Label or action", "Bytes"], subset.map(s =>
+            [node("code", hex(s[0])), leaf(s[1], "groups"), s[4], s[5], node("code", s[6])])));
+    } else {
+        for (const record of subset) results.append(view === "surfaces" ? showSurface(record) : showGroup(record));
+    }
+    byId("prev").disabled = page === 0;
+    byId("next").disabled = start + pageSize >= selected.length;
+}
+function search(writeHash = true) {
+    const value = byId("query").value.trim().toLowerCase();
+    const terms = value.split(/\s+/).filter(Boolean).map(term =>
+        /^0x[0-9a-f]+$/.test(term) ? term.replace(/^0x0+(?=[\da-f])/, "0x") : term);
+    const filter = byId("filter").value;
+    const key = view === "surfaces" ? r => r.domain : view === "groups" ? r => r.coverage : r => r[3];
+    selected = data[view].filter((record, index) =>
+        (!filter || key(record) === filter) && terms.every(term => searchText[view][index].includes(term)));
+    page = 0;
+    if (writeHash) history.replaceState(null, "", "#" + new URLSearchParams({view, q: value, filter}));
+    render();
+}
+function readHash() {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const mode = hash.get("view");
+    setView(Object.hasOwn(tabs, mode) ? mode : "surfaces", hash.get("filter"));
+    byId("query").value = hash.get("q") || "";
+    search(false);
+}
+byId("query").addEventListener("input", () => search());
+byId("filter").addEventListener("change", () => search());
+byId("prev").addEventListener("click", () => { page--; render(); byId("count").scrollIntoView(); });
+byId("next").addEventListener("click", () => { page++; render(); byId("count").scrollIntoView(); });
+window.addEventListener("hashchange", readHash);
+readHash();
+</script>
+</body>
+</html>

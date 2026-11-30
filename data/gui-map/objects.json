@@ -1,0 +1,5898 @@
+{
+  "build": "1.2.0.9",
+  "surfaces": [
+    {
+      "id": "objects.window_pump",
+      "title": "Open object-window stack and clipping",
+      "status": "static",
+      "owners": [
+        "0x71f8e0",
+        "0x7260c0",
+        "0x3367f0",
+        "0xb5850"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33bfec",
+          "role": "Enter the open-window pump from the simulation frame"
+        },
+        {
+          "rva": "0xc7fdb",
+          "role": "Alternate caller of the window pump"
+        },
+        {
+          "rva": "0x720015",
+          "role": "Read the end of the open-window pointer array"
+        },
+        {
+          "rva": "0x720068",
+          "role": "Read the start of the same array"
+        },
+        {
+          "rva": "0x7200df",
+          "role": "Paint the shared window frame and title chrome"
+        },
+        {
+          "rva": "0x729577",
+          "role": "Set body clipping on the native panel renderer",
+          "symbol": "C3D_PANEL2D::SetClipping"
+        },
+        {
+          "rva": "0x7205cf",
+          "role": "Load the object window category selector"
+        }
+      ],
+      "evidence": "The pump walks the game object pointer array between +0xCB60 and +0xCB68, then uses window +0x34 for a modal family and +0x248 for object window categories.",
+      "notes": "The alternate frame caller is established by its direct call. Its complete surrounding mode is unresolved."
+    },
+    {
+      "id": "objects.common_window_chrome",
+      "title": "Object captions, scroll region and view-target actions",
+      "status": "static",
+      "owners": [
+        "0x7260c0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7200df",
+          "role": "Call the shared window frame renderer before drawing the body"
+        },
+        {
+          "rva": "0x726554",
+          "role": "Draw the stock frame from the native nine-patch panel",
+          "symbol": "C3D_PANEL2D::DrawFromNew9Patch"
+        },
+        {
+          "rva": "0x72770c",
+          "role": "Resolve a city-window title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "City/area"
+        },
+        {
+          "rva": "0x7291da",
+          "role": "Resolve the vehicle view-target tooltip",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View this vehicle"
+        },
+        {
+          "rva": "0x729217",
+          "role": "Resolve the citizen view-target tooltip",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View this worker"
+        },
+        {
+          "rva": "0x729577",
+          "role": "Apply native body clipping",
+          "symbol": "C3D_PANEL2D::SetClipping"
+        }
+      ],
+      "evidence": "The common frame code has object-sensitive titles and view-target tooltips and is called while traversing the same open-window vector as the content dispatch."
+    },
+    {
+      "id": "objects.building_actions",
+      "title": "Shared building toolbar and overflow",
+      "status": "runtime",
+      "owners": [
+        "0x72ede0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72111a",
+          "role": "Compose the common building toolbar for the residence branch",
+          "symbol": "BuildBuildingToolbar"
+        },
+        {
+          "rva": "0x72fcad",
+          "role": "Register the stock construction cancel action",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x732a76",
+          "role": "Register the purchase-resources-for-rubles action",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x73481d",
+          "role": "Register the stock relocate-out action",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x734b1c",
+          "role": "Register educated relocate-out",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x736599",
+          "role": "Register show electrical connections",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x737404",
+          "role": "Register rename building",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x7386fc",
+          "role": "Register the native overflow button",
+          "symbol": "RegisterStockAction"
+        }
+      ],
+      "evidence": "The build profile validates the native toolbar slot handler. Isolated tests exercised its row, overflow, and stock relocation actions. Registration records provide stock IDs for the listed controls.",
+      "notes": "Action registrations are separate from the associated input and behavior branches."
+    },
+    {
+      "id": "objects.residence",
+      "title": "Residence and hostel body",
+      "status": "runtime",
+      "owners": [
+        "0x79e790",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72110f",
+          "role": "Select building type 2"
+        },
+        {
+          "rva": "0x721125",
+          "role": "Draw residence or hostel body after the common toolbar"
+        },
+        {
+          "rva": "0x79ed0b",
+          "role": "Resolve empty-hostel state",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No students in this hostel"
+        },
+        {
+          "rva": "0x7a0457",
+          "role": "Resolve the move-in checkbox caption",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Allow citizens to move into this building"
+        },
+        {
+          "rva": "0x7a09e6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Productive age workers"
+        },
+        {
+          "rva": "0x7a153d",
+          "role": "Resolve the loyalty disclosure message",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Secret police need to visit citizen's home \r\nto display their government loyalty level"
+        },
+        {
+          "rva": "0x7a2af1",
+          "role": "Call shared storage display"
+        }
+      ],
+      "evidence": "The fixture residence was opened, reloaded with water and waste, and scrolled in the existing isolated relocation test. Static body labels also identify hostel and utility warning branches.",
+      "notes": "Hostel and other body variants have static evidence."
+    },
+    {
+      "id": "objects.residence_relocate_out",
+      "title": "Residence move-out controls",
+      "status": "runtime",
+      "owners": [
+        "0x72ede0",
+        "0x2d55c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x73481d",
+          "role": "Register normal stock relocation",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x7348e8",
+          "role": "Resolve the normal relocation tooltip",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Relocate up to 10 citizens to a residential building you select"
+        },
+        {
+          "rva": "0x734958",
+          "role": "Load the normal stock relocation tool name after the native mouse-press test"
+        },
+        {
+          "rva": "0x734b1c",
+          "role": "Register university-educated relocation",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x734be6",
+          "role": "Resolve university-educated relocation tooltip",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Relocate up to 5 citizens with university educations\r\nto a residential building you select"
+        }
+      ],
+      "evidence": "Previous isolated playtesting armed both stock tools after the incoming selection. The catalog and disassembly identify separate action IDs and tooltip paths.",
+      "notes": "The native relocation click handler is profiled separately from toolbar composition."
+    },
+    {
+      "id": "objects.building_garbage_small",
+      "title": "Internal garbage container stand",
+      "status": "static",
+      "owners": [
+        "0x7b2580",
+        "0x72ac60"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72ad04",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7b269a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Internal garbage container stand"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.electric_heat_readouts",
+      "title": "Electrical, room-temperature and heating readouts",
+      "status": "static",
+      "owners": [
+        "0x7388e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x738c52",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Total wattage of all connected buildings"
+        },
+        {
+          "rva": "0x7394bb",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Estimated maximum drain*"
+        },
+        {
+          "rva": "0x73aaf0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Heat water tank"
+        },
+        {
+          "rva": "0x739d19",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Voltage"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.water_gauges",
+      "title": "Water and sewage network gauges",
+      "status": "static",
+      "owners": [
+        "0x72aed0",
+        "0x72ac60"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72ae7f",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x72b5d4",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Water flow"
+        },
+        {
+          "rva": "0x72b92e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Water quality"
+        },
+        {
+          "rva": "0x72bf1e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage filling"
+        },
+        {
+          "rva": "0x72e441",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Hold to flush water down the drain"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.storage_grid",
+      "title": "Shared resource storage and limits",
+      "status": "static",
+      "owners": [
+        "0x73cdb0",
+        "0x79e790"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7a2af1",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x73d9da",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Resources in containers"
+        },
+        {
+          "rva": "0x73e9fe",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Empty whole storage"
+        },
+        {
+          "rva": "0x7401ce",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Limit amount"
+        },
+        {
+          "rva": "0x74027d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notify if empty"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "This shared renderer has dozens of building callers. The listed call is the residence path."
+    },
+    {
+      "id": "objects.waste_container_large",
+      "title": "Big garbage-container choices",
+      "status": "static",
+      "owners": [
+        "0x73b390"
+      ],
+      "anchors": [
+        {
+          "rva": "0x73b4ab",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Big garbage container"
+        },
+        {
+          "rva": "0x73b8d1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Copy container settings to another building"
+        },
+        {
+          "rva": "0x73c353",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Store this item"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.resource_purchase",
+      "title": "Building resource purchase form",
+      "status": "static",
+      "owners": [
+        "0x746330",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72137b",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7469d9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Auto-purchase"
+        },
+        {
+          "rva": "0x746d81",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Manual purchase"
+        },
+        {
+          "rva": "0x7464a2",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cost of delivery per 1 ton"
+        },
+        {
+          "rva": "0x747cba",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Purchase selected resources now"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.building_workers",
+      "title": "Worker limit controls",
+      "status": "static",
+      "owners": [
+        "0x7a6140",
+        "0x7640c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x765010",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7a6315",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Custom value setting (Click)"
+        },
+        {
+          "rva": "0x7a642d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Workers"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The city-accounting caller is one of several building callers."
+    },
+    {
+      "id": "objects.construction_worker_limit",
+      "title": "Construction or demolition site worker limit",
+      "status": "static",
+      "owners": [
+        "0x7a6540",
+        "0x7c0e70"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7c1e0f",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7a66e6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Custom value setting (Click)"
+        },
+        {
+          "rva": "0x7a67de",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Workers"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.construction_site",
+      "title": "Construction site progress and resource needs",
+      "status": "static",
+      "owners": [
+        "0x7c0e70",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7205c5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7c1a53",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Overall progress of construction"
+        },
+        {
+          "rva": "0x7c26c8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Resources on construction site"
+        },
+        {
+          "rva": "0x7c2d7b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Resources needed to finish entire construction"
+        },
+        {
+          "rva": "0x7c1931",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notify me when finished"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.demolition_site",
+      "title": "Demolition site progress and blockers",
+      "status": "static",
+      "owners": [
+        "0x7b9ec0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72136e",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7ba091",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Demolition has been stopped"
+        },
+        {
+          "rva": "0x7babfe",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Waiting for garbage disposal"
+        },
+        {
+          "rva": "0x7bb2bb",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Workers on demolition site"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.construction_assignment",
+      "title": "Construction assignment for a site",
+      "status": "static",
+      "owners": [
+        "0x7481a0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720a01",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x74a5c0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Manage construction offices"
+        },
+        {
+          "rva": "0x74b82d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Selected construction offices for this construction:"
+        },
+        {
+          "rva": "0x74accb",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Construction is missing some resources"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.demolition_assignment",
+      "title": "Demolition assignment for a site",
+      "status": "static",
+      "owners": [
+        "0x74beb0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720a16",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x74ddb3",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Manage demolition offices"
+        },
+        {
+          "rva": "0x74ed59",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Selected demolition offices for this demolition:"
+        },
+        {
+          "rva": "0x74e4d8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Demolition is missing some resources"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.construction_office",
+      "title": "Construction office building panel",
+      "status": "static",
+      "owners": [
+        "0x7b5d30",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720b39",
+          "role": "Check building definition type 0xc"
+        },
+        {
+          "rva": "0x720b4f",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7b6241",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Lost road connection to some source building(s)"
+        },
+        {
+          "rva": "0x7b77d0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Deliver mechanisms only with trucks"
+        },
+        {
+          "rva": "0x7b7894",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Mechanisms"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.rail_construction_office",
+      "title": "Rail construction office building panel",
+      "status": "static",
+      "owners": [
+        "0x7b7c70",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720b59",
+          "role": "Check building definition type 0x1c"
+        },
+        {
+          "rva": "0x720b6f",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7b825e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Needs track construction trainset"
+        },
+        {
+          "rva": "0x7b8e8e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No trainset available for current construction(s)"
+        },
+        {
+          "rva": "0x7b8d14",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Missing resources for construction:"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.office_assignments",
+      "title": "Office assignments and agricultural work list",
+      "status": "static",
+      "owners": [
+        "0x7a8970"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7a8e6e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Assign a new construction"
+        },
+        {
+          "rva": "0x7a8e44",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Assign a new demolition"
+        },
+        {
+          "rva": "0x7a8e09",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Assign a new field"
+        },
+        {
+          "rva": "0x7a9273",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Copy assigned constructions to another office"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.construction_sources",
+      "title": "Construction office source buildings",
+      "status": "static",
+      "owners": [
+        "0x7adfb0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7ae06f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sources of resources/workers for construction:"
+        },
+        {
+          "rva": "0x7ae559",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Specify or replace a source building"
+        },
+        {
+          "rva": "0x7ae5a1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel all source buildings"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.building_maintenance",
+      "title": "Building maintenance, machine replacement and reconstruction",
+      "status": "static",
+      "owners": [
+        "0x7b2820"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7b2993",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building maintenance"
+        },
+        {
+          "rva": "0x7b3875",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Replace machines"
+        },
+        {
+          "rva": "0x7b35f7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Start reconstruction"
+        },
+        {
+          "rva": "0x7b3c10",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Wear and tear of machines "
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.trade_customs",
+      "title": "Customs building, tourists, labor and vehicles",
+      "status": "static",
+      "owners": [
+        "0x751860",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720c33",
+          "role": "Check building definition type 0x14"
+        },
+        {
+          "rva": "0x720c49",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x751aae",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Need research to issue visa for tourists"
+        },
+        {
+          "rva": "0x75230c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tourists"
+        },
+        {
+          "rva": "0x7524c9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Foreign workers"
+        },
+        {
+          "rva": "0x75293e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Purchased vehicles"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.resource_import_export",
+      "title": "Building import and export modes",
+      "status": "static",
+      "owners": [
+        "0x74f410",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721349",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x74fba3",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Export (sell) mode"
+        },
+        {
+          "rva": "0x750069",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Import (purchase) mode"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "An alternate import/export renderer with cost-per-ton text is dispatched at 0x720C75 to 0x750990."
+    },
+    {
+      "id": "objects.resource_import_export_prices",
+      "title": "Import and export price variant",
+      "status": "static",
+      "owners": [
+        "0x750990",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720c5f",
+          "role": "Check building definition type 0x6b"
+        },
+        {
+          "rva": "0x720c75",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x750d5a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Export (sell) mode"
+        },
+        {
+          "rva": "0x751103",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Import (purchase) mode"
+        },
+        {
+          "rva": "0x751394",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "price per 1t"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.basic_storage",
+      "title": "Storage body and overflow policy",
+      "status": "static",
+      "owners": [
+        "0x753700",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720bb9",
+          "role": "Check building definition type 0x5"
+        },
+        {
+          "rva": "0x720be9",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x75450e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "notify me if it's overflowing"
+        },
+        {
+          "rva": "0x754603",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Total capacity"
+        },
+        {
+          "rva": "0x7547a7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Required water quality"
+        },
+        {
+          "rva": "0x720bd6",
+          "role": "Test subtype 0x1D before choosing a storage body"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The dispatcher separates this body from the animal or vehicle storage subtype at 0x720BD6."
+    },
+    {
+      "id": "objects.animal_vehicle_storage",
+      "title": "Animal or vehicle storage variant",
+      "status": "static",
+      "owners": [
+        "0x752e20",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720bb9",
+          "role": "Check building definition type 0x5"
+        },
+        {
+          "rva": "0x720bdf",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x753110",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Horses in pasture"
+        },
+        {
+          "rva": "0x753234",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicles in storage"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "In the type-5 branch, subtype 0x1D selects this renderer."
+    },
+    {
+      "id": "objects.pollution_station",
+      "title": "Pollution monitoring and dosimeter",
+      "status": "static",
+      "owners": [
+        "0x756380",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720f37",
+          "role": "Check building definition type 0x24"
+        },
+        {
+          "rva": "0x720f4d",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x75673f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View actual pollution"
+        },
+        {
+          "rva": "0x756bc4",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Dosimeter"
+        },
+        {
+          "rva": "0x75701f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Pollution statistics"
+        },
+        {
+          "rva": "0x757456",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Radiation statistics"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.electric_priority",
+      "title": "Electrical connections and priority switches",
+      "status": "static",
+      "owners": [
+        "0x758130",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720fb7",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x758b0f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Do not connect priority switches directly!"
+        },
+        {
+          "rva": "0x759088",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Priority"
+        },
+        {
+          "rva": "0x7591dd",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Output connection"
+        },
+        {
+          "rva": "0x759210",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Input connection"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.cooling_tower",
+      "title": "Cooling-tower status",
+      "status": "static",
+      "owners": [
+        "0x757c80",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720f77",
+          "role": "Check building definition type 0x3c"
+        },
+        {
+          "rva": "0x720f8d",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x757dd4",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cooling tower can operate only with one building"
+        },
+        {
+          "rva": "0x757ebf",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cooling tower is not connected to building"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.water_network_output",
+      "title": "Sewage discharge and pollution body",
+      "status": "static",
+      "owners": [
+        "0x7c9750",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720ec2",
+          "role": "Check building definition type 0x5f"
+        },
+        {
+          "rva": "0x720ed8",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7ca050",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage filling"
+        },
+        {
+          "rva": "0x7c9844",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage discharged per day"
+        },
+        {
+          "rva": "0x7ca065",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage pollution"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.pipe_valve",
+      "title": "Network valve and source status",
+      "status": "static",
+      "owners": [
+        "0x7c68d0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721035",
+          "role": "Check building definition type 0x5a"
+        },
+        {
+          "rva": "0x721065",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7c6b49",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Valve is closed"
+        },
+        {
+          "rva": "0x7c70ef",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Valve opened"
+        },
+        {
+          "rva": "0x7c707e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Target storages are full"
+        },
+        {
+          "rva": "0x721052",
+          "role": "Compare subtype against 0x23 before selecting the valve or throughput body"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.network_throughput",
+      "title": "Network connection throughput",
+      "status": "static",
+      "owners": [
+        "0x7c74e0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721035",
+          "role": "Check building definition type 0x5a"
+        },
+        {
+          "rva": "0x72105b",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7c762e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "The source is not sending resource"
+        },
+        {
+          "rva": "0x7c7880",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Amount of material transported per second"
+        },
+        {
+          "rva": "0x721052",
+          "role": "Test subtype 0x23 before selecting this throughput body"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.network_transfer_priority",
+      "title": "Transfer connected storage and output priorities",
+      "status": "static",
+      "owners": [
+        "0x7cc370",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720ff2",
+          "role": "Check building definition type 0xb"
+        },
+        {
+          "rva": "0x721018",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7cc982",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "There is no input connection"
+        },
+        {
+          "rva": "0x7cca24",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "There is no output connection"
+        },
+        {
+          "rva": "0x7cd0e5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Use priorities"
+        },
+        {
+          "rva": "0x7ccebd",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Amount of material transported per second"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "An alternate branch tests subtype 0x20 and renders the cableway-pole status instead."
+    },
+    {
+      "id": "objects.waste_separation",
+      "title": "Waste-separation container body",
+      "status": "static",
+      "owners": [
+        "0x7ca1b0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721307",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7ca469",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "All garbage containers are full"
+        },
+        {
+          "rva": "0x7cac3f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Copy container settings to another building"
+        },
+        {
+          "rva": "0x7cbf34",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Remove a separation container"
+        },
+        {
+          "rva": "0x7cc163",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add a separation container"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.shops",
+      "title": "Shop staffing, goods and sale notices",
+      "status": "static",
+      "owners": [
+        "0x75d7b0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720d1f",
+          "role": "Check building definition type 0x3"
+        },
+        {
+          "rva": "0x720d35",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x75de89",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "There are fewer sellers than required"
+        },
+        {
+          "rva": "0x75df09",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "There are no goods to sell"
+        },
+        {
+          "rva": "0x75e4f0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notify me if goods are missing"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.hotels",
+      "title": "Hotel guests, staff and ratings",
+      "status": "static",
+      "owners": [
+        "0x75b5f0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72114f",
+          "role": "Check building definition type 0x32"
+        },
+        {
+          "rva": "0x721165",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x75ceb8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Accommodated tourists"
+        },
+        {
+          "rva": "0x75cd0a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Hotel staff"
+        },
+        {
+          "rva": "0x75d345",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Average trip rating"
+        },
+        {
+          "rva": "0x75d044",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Guests without service"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.visitor_services",
+      "title": "Visitor facilities with staffing and queue status",
+      "status": "static",
+      "owners": [
+        "0x761700",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720cbf",
+          "role": "Check building definition type 0x33"
+        },
+        {
+          "rva": "0x720cd5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x761fb1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Missing staff or not enough staff"
+        },
+        {
+          "rva": "0x7623ac",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current number of visitors"
+        },
+        {
+          "rva": "0x762546",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Visitors waiting in front"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Types 0x16 and 0x18 have near-parallel visitor bodies at 0x75EED0 and 0x7600F0. Visible generic labels do not distinguish their individual facility names."
+    },
+    {
+      "id": "objects.alcohol_service",
+      "title": "Alcohol-service visitor body",
+      "status": "static",
+      "owners": [
+        "0x759e10",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720cdf",
+          "role": "Check building definition type 0x17"
+        },
+        {
+          "rva": "0x720cf5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x75a8fb",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "There is no alcohol to sell"
+        },
+        {
+          "rva": "0x75a799",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Some guests are without service"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.worship",
+      "title": "Worship visitors",
+      "status": "static",
+      "owners": [
+        "0x79a7a0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720cff",
+          "role": "Check building definition type 0x15"
+        },
+        {
+          "rva": "0x720d15",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x79acbd",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current number of visitors"
+        },
+        {
+          "rva": "0x79aef0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Visitors waiting for worship"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.loyalty_influence",
+      "title": "Buildings with loyalty and leisure influence",
+      "status": "static",
+      "owners": [
+        "0x762930",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720b19",
+          "role": "Check building definition type 0x21"
+        },
+        {
+          "rva": "0x720b2f",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x762dca",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Government loyalty influence"
+        },
+        {
+          "rva": "0x763174",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Alcohol addiction influence"
+        },
+        {
+          "rva": "0x76351e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sport enjoyment influence"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.accountants",
+      "title": "Accounting office and city statistics",
+      "status": "static",
+      "owners": [
+        "0x7640c0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720d5f",
+          "role": "Check building definition type 0x27"
+        },
+        {
+          "rva": "0x720d78",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x76434f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Not enough accountants to show stats"
+        },
+        {
+          "rva": "0x765215",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Population statistics"
+        },
+        {
+          "rva": "0x76524b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Resource status"
+        },
+        {
+          "rva": "0x765307",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Crime & justice"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The city-window route also temporarily substitutes a matching office as the object at 0x7206D9."
+    },
+    {
+      "id": "objects.kindergarten",
+      "title": "Kindergarten staffing and children",
+      "status": "static",
+      "owners": [
+        "0x79b140",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720ea2",
+          "role": "Check building definition type 0xa"
+        },
+        {
+          "rva": "0x720eb8",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x79b28d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "There are no staff (workers with basic education)"
+        },
+        {
+          "rva": "0x79be01",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Babies in kindergarten"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.school",
+      "title": "School staffing and classroom body",
+      "status": "static",
+      "owners": [
+        "0x7657a0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720d3f",
+          "role": "Check building definition type 0x4"
+        },
+        {
+          "rva": "0x720d55",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x766491",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Needs staff and teachers"
+        },
+        {
+          "rva": "0x766c14",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Prefer students according to education"
+        },
+        {
+          "rva": "0x766d5c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Students in classrooms"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.university",
+      "title": "University or party headquarters and research tree",
+      "status": "static",
+      "owners": [
+        "0x768b90",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720d82",
+          "role": "Check building definition type 0x1b"
+        },
+        {
+          "rva": "0x720d98",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7699e9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Needs professors and staff"
+        },
+        {
+          "rva": "0x7699ad",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Needs Party Officials and staff"
+        },
+        {
+          "rva": "0x76a6c7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Research tree"
+        },
+        {
+          "rva": "0x76a2e3",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Students in auditorium"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.broadcast",
+      "title": "Radio or television station body",
+      "status": "static",
+      "owners": [
+        "0x7671c0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720da2",
+          "role": "Check building definition type 0x25"
+        },
+        {
+          "rva": "0x720db8",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x767cff",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Missing actors/moderators"
+        },
+        {
+          "rva": "0x76818a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Actors/Moderators"
+        },
+        {
+          "rva": "0x7684a1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Potential broadcast outreach"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.broadcast_controls",
+      "title": "Radio and television influence controls",
+      "status": "static",
+      "owners": [
+        "0x4e8dc0",
+        "0x7671c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x768ab1",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x4e8e74",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Intended influence of radio broadcast"
+        },
+        {
+          "rva": "0x4e8e8d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Intended influence of TV programming"
+        },
+        {
+          "rva": "0x4ea034",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Expected influence"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.hospital",
+      "title": "Hospital staffing and ambulance body",
+      "status": "static",
+      "owners": [
+        "0x76a900",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720dc2",
+          "role": "Check building definition type 0x19"
+        },
+        {
+          "rva": "0x720dd8",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x76bd2a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Doctors"
+        },
+        {
+          "rva": "0x76bf28",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Emergency ambulances"
+        },
+        {
+          "rva": "0x76c135",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Treated patients"
+        },
+        {
+          "rva": "0x76c351",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Patients waiting for treatment"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.fire_station",
+      "title": "Fire station staffing and vehicles",
+      "status": "static",
+      "owners": [
+        "0x792aa0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720de2",
+          "role": "Check building definition type 0x1a"
+        },
+        {
+          "rva": "0x720df8",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x793b46",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Needs firefighters and fire trucks"
+        },
+        {
+          "rva": "0x793fc9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Firefighters"
+        },
+        {
+          "rva": "0x794153",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Fire trucks"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.fire_incident",
+      "title": "Fire incident and ambulance progress",
+      "status": "static",
+      "owners": [
+        "0x794500",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720a55",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x794c96",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Progress of fire"
+        },
+        {
+          "rva": "0x794fe6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Injured citizens awaiting ambulance"
+        },
+        {
+          "rva": "0x7953e8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Active firefighters"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.police",
+      "title": "Police station cases and staffing",
+      "status": "static",
+      "owners": [
+        "0x772ac0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720e02",
+          "role": "Check building definition type 0x49"
+        },
+        {
+          "rva": "0x720e18",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7743ac",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Police officers"
+        },
+        {
+          "rva": "0x7745ac",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Police cars"
+        },
+        {
+          "rva": "0x774172",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notify me when uninvestigated cases are excessive"
+        },
+        {
+          "rva": "0x774774",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Crime cases"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.courthouse",
+      "title": "Courthouse case queue and sentences",
+      "status": "static",
+      "owners": [
+        "0x76c7b0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720e22",
+          "role": "Check building definition type 0x4b"
+        },
+        {
+          "rva": "0x720e38",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x76dbbc",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Judges"
+        },
+        {
+          "rva": "0x76de36",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sentences for crimes"
+        },
+        {
+          "rva": "0x76d98e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notify me when caseload is excessive"
+        },
+        {
+          "rva": "0x76e2e5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Crime cases"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.prison",
+      "title": "Prison staffing and security",
+      "status": "static",
+      "owners": [
+        "0x76fc00",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720e82",
+          "role": "Check building definition type 0x4c"
+        },
+        {
+          "rva": "0x720e98",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x770b2e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Warders"
+        },
+        {
+          "rva": "0x770dcd",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Prison security"
+        },
+        {
+          "rva": "0x770eb7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Prisoners"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.orphanage",
+      "title": "Orphanage staffing and children in care",
+      "status": "static",
+      "owners": [
+        "0x76e400",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720e62",
+          "role": "Check building definition type 0x4a"
+        },
+        {
+          "rva": "0x720e78",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x76f101",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tutors"
+        },
+        {
+          "rva": "0x76f4e8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Children in care"
+        },
+        {
+          "rva": "0x76f701",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Children without appropriate upbringing"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.secret_police",
+      "title": "Secret-police personnel and duty vehicles",
+      "status": "static",
+      "owners": [
+        "0x7713c0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720e42",
+          "role": "Check building definition type 0x4d"
+        },
+        {
+          "rva": "0x720e58",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x77222a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Missing agents"
+        },
+        {
+          "rva": "0x77247b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Secret police agents"
+        },
+        {
+          "rva": "0x772703",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Duty vehicles"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.employee_loyalty",
+      "title": "Minimum employee loyalty control",
+      "status": "static",
+      "owners": [
+        "0x7749b0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x774a25",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Minimal government loyalty for employees"
+        },
+        {
+          "rva": "0x774a7e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "If worker's loyalty is unknown, is allowed to work"
+        },
+        {
+          "rva": "0x774bcc",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Government loyalty"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.student_loyalty",
+      "title": "Minimum student loyalty control",
+      "status": "static",
+      "owners": [
+        "0x774ea0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x774f62",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Minimal government loyalty for students"
+        },
+        {
+          "rva": "0x774fba",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "If student's loyalty is unknown, is allowed to study"
+        },
+        {
+          "rva": "0x775113",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Government loyalty"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.upbringing",
+      "title": "Upbringing and criminality controls",
+      "status": "static",
+      "owners": [
+        "0x775330"
+      ],
+      "anchors": [
+        {
+          "rva": "0x775f9f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Resulting upbringing level"
+        },
+        {
+          "rva": "0x7761e1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "How criminality will be affected"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.crime_investigation",
+      "title": "Individual crime investigation and location",
+      "status": "static",
+      "owners": [
+        "0x7a4d20"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7a50b7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Investigation"
+        },
+        {
+          "rva": "0x7a5229",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Chance to solve"
+        },
+        {
+          "rva": "0x7a568a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Location of crime:"
+        },
+        {
+          "rva": "0x7a5aa2",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel assignment"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.distribution_road",
+      "title": "Road distribution office tasks",
+      "status": "static",
+      "owners": [
+        "0x778fb0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721246",
+          "role": "Check building definition type 0x2b"
+        },
+        {
+          "rva": "0x721259",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x77aa06",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Manage office tasks"
+        },
+        {
+          "rva": "0x77ac00",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add new connection"
+        },
+        {
+          "rva": "0x77b749",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Copy tasks to another building"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.distribution_rail",
+      "title": "Rail distribution office and wagons",
+      "status": "static",
+      "owners": [
+        "0x77d190",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721263",
+          "role": "Check building definition type 0x34"
+        },
+        {
+          "rva": "0x721276",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x77fe70",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Minimum count of wagons"
+        },
+        {
+          "rva": "0x77fcd2",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Wagon size"
+        },
+        {
+          "rva": "0x77fb83",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Parameters for trainsets created for distribution"
+        },
+        {
+          "rva": "0x77e788",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Discard cargo from all wagons"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.distribution_forklift",
+      "title": "Forklift garage connections and tasks",
+      "status": "static",
+      "owners": [
+        "0x781510",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7211d5",
+          "role": "Check building definition type 0x2d"
+        },
+        {
+          "rva": "0x7211e8",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x78218d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Manage forklift tasks"
+        },
+        {
+          "rva": "0x78268f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Find connections with factories and storages"
+        },
+        {
+          "rva": "0x78236f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add new connection"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.distribution_threshold",
+      "title": "Distribution source and destination thresholds",
+      "status": "static",
+      "owners": [
+        "0x7a6860"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7a690b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Set distribution threshold for all buildings:"
+        },
+        {
+          "rva": "0x7a6991",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "All source buildings:"
+        },
+        {
+          "rva": "0x7a69e8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "All destination buildings:"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.technical_services",
+      "title": "Technical services and winter priorities",
+      "status": "static",
+      "owners": [
+        "0x784350",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7212ba",
+          "role": "Check building definition type 0x31"
+        },
+        {
+          "rva": "0x7212cd",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7865c2",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Winter maintenance priority"
+        },
+        {
+          "rva": "0x7866da",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Copy winter maintenance priorities to another building"
+        },
+        {
+          "rva": "0x784d9e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No garbage truck for big containers"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.repair_station",
+      "title": "Vehicle repair building and permitted classes",
+      "status": "static",
+      "owners": [
+        "0x787780",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7212d7",
+          "role": "Check building definition type 0x6c"
+        },
+        {
+          "rva": "0x7212ea",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x78961a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Allow repair in building (vehicles on lines)"
+        },
+        {
+          "rva": "0x78a5f6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Allowed vehicle types:"
+        },
+        {
+          "rva": "0x789d74",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Max. number of workers per vehicle"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.air_traffic",
+      "title": "Air traffic control and runway availability",
+      "status": "static",
+      "owners": [
+        "0x78b3e0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72120f",
+          "role": "Check building definition type 0x30"
+        },
+        {
+          "rva": "0x72123c",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x78bbbf",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Not enough workers in control tower"
+        },
+        {
+          "rva": "0x78bef5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Dispatchers"
+        },
+        {
+          "rva": "0x78c0ad",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Runway"
+        },
+        {
+          "rva": "0x78c160",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Occupied"
+        },
+        {
+          "rva": "0x721229",
+          "role": "Compare subtype against 0x2D before choosing runway versus orbital launch body"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.airfield_parking",
+      "title": "Aircraft parking facility",
+      "status": "static",
+      "owners": [
+        "0x7920f0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7211f2",
+          "role": "Check building definition type 0x2f"
+        },
+        {
+          "rva": "0x721205",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x792358",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Airplane parking is working properly"
+        },
+        {
+          "rva": "0x792534",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Airplane"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.orbit_launch",
+      "title": "Orbital launch controls and orbit parameters",
+      "status": "static",
+      "owners": [
+        "0x78db70",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72120f",
+          "role": "Check building definition type 0x30"
+        },
+        {
+          "rva": "0x721232",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x78eb87",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Launch pads"
+        },
+        {
+          "rva": "0x78fea2",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Launch rocket"
+        },
+        {
+          "rva": "0x78f333",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Inclination"
+        },
+        {
+          "rva": "0x78f498",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Longitude of asc. node"
+        },
+        {
+          "rva": "0x721229",
+          "role": "Check subtype 0x2D before taking the launch body"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.rocket_testing",
+      "title": "Rocket-part or spacecraft testing building",
+      "status": "static",
+      "owners": [
+        "0x7776e0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72129d",
+          "role": "Check building definition type 0x6e"
+        },
+        {
+          "rva": "0x7212b0",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x77843e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No rocket part or spacecraft for testing"
+        },
+        {
+          "rva": "0x7789d6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Testing progress"
+        },
+        {
+          "rva": "0x778ac1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Stored rocket parts"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.production_vehicle",
+      "title": "Vehicle factory, shipyard and rocket production body",
+      "status": "static",
+      "owners": [
+        "0x7d26f0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720ef7",
+          "role": "Check building definition type 0x28"
+        },
+        {
+          "rva": "0x720f0d",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7d4f63",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current vehicle in production"
+        },
+        {
+          "rva": "0x7d6e05",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Finished rockets"
+        },
+        {
+          "rva": "0x7d49aa",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Build with random color"
+        },
+        {
+          "rva": "0x7d56aa",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel all production"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The shared renderer switches branches by production kind."
+    },
+    {
+      "id": "objects.industry_process",
+      "title": "Industrial processing and treatment production",
+      "status": "static",
+      "owners": [
+        "0x7d74d0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720fd2",
+          "role": "Check building definition type 0x46"
+        },
+        {
+          "rva": "0x720fe8",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7da5c9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current production percentage"
+        },
+        {
+          "rva": "0x7da94f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Maximum production per workday"
+        },
+        {
+          "rva": "0x7da02c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Desired water quality"
+        },
+        {
+          "rva": "0x7db4e3",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Processing efficiency"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "This renderer covers conditional production branches for multiple plant types."
+    },
+    {
+      "id": "objects.industry_source",
+      "title": "Extraction, logging and resource source body",
+      "status": "static",
+      "owners": [
+        "0x7c4190",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7210cf",
+          "role": "Check building definition type 0x5c"
+        },
+        {
+          "rva": "0x7210e5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7c625c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Amount of wood in forest"
+        },
+        {
+          "rva": "0x7c5b55",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Quality of source"
+        },
+        {
+          "rva": "0x7c5d94",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Water amount in area"
+        },
+        {
+          "rva": "0x7c5ecd",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current production per workday"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.container_loader",
+      "title": "Container loading and unloading",
+      "status": "static",
+      "owners": [
+        "0x776400",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721280",
+          "role": "Check building definition type 0x2c"
+        },
+        {
+          "rva": "0x721293",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7772b4",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Container loading progress"
+        },
+        {
+          "rva": "0x7772cd",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Container unloading progress"
+        },
+        {
+          "rva": "0x776d3f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No container type selected"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.vehicle_scrapping",
+      "title": "Vehicle scrapping and recovered resources",
+      "status": "static",
+      "owners": [
+        "0x7beb50",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720b99",
+          "role": "Check building definition type 0x6d"
+        },
+        {
+          "rva": "0x720baf",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7c00b6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current scrapped vehicle"
+        },
+        {
+          "rva": "0x7c0566",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Resources obtained from scrapped vehicle"
+        },
+        {
+          "rva": "0x7c0a02",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No vehicles inside building"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.farm",
+      "title": "Farm vehicle and field activity body",
+      "status": "static",
+      "owners": [
+        "0x7dd430",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7210ef",
+          "role": "Check building definition type 0x9"
+        },
+        {
+          "rva": "0x721105",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7de104",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Mechanisms working on this farm"
+        },
+        {
+          "rva": "0x7de3f9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Set minimum fertility"
+        },
+        {
+          "rva": "0x7dda4f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "There are no fields assigned"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.field",
+      "title": "Field fertility, growth and harvest",
+      "status": "static",
+      "owners": [
+        "0x7dbed0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720a6d",
+          "role": "Check building definition type 0x8"
+        },
+        {
+          "rva": "0x720a83",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7dc03f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "This field is not assigned to any farm"
+        },
+        {
+          "rva": "0x7dc936",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Fertility"
+        },
+        {
+          "rva": "0x7dca86",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sowing progress"
+        },
+        {
+          "rva": "0x7dcc28",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Harvesting progress"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.car_dealer",
+      "title": "Car dealer and private-car availability",
+      "status": "static",
+      "owners": [
+        "0x7d0870",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720f17",
+          "role": "Check building definition type 0x29"
+        },
+        {
+          "rva": "0x720f2d",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7d123e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No cars to sell"
+        },
+        {
+          "rva": "0x7d12ee",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No residential buildings near car dealer"
+        },
+        {
+          "rva": "0x7d1384",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No parking lots near residential buildings"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.car_ownership",
+      "title": "Private-car eligibility and reset",
+      "status": "static",
+      "owners": [
+        "0x7df4f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7df59f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Who is allowed to own the car?"
+        },
+        {
+          "rva": "0x7df671",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Reset owners"
+        },
+        {
+          "rva": "0x7dfe24",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Required research"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.parking_lot",
+      "title": "Parking lot reservations and arriving cars",
+      "status": "static",
+      "owners": [
+        "0x7e01a0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720f57",
+          "role": "Check building definition type 0x26"
+        },
+        {
+          "rva": "0x720f6d",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7e051e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "residential parking place reservation"
+        },
+        {
+          "rva": "0x7e059a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "All cars in this parking lot"
+        },
+        {
+          "rva": "0x7e0748",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cars heading to this parking lot"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.train_time_gap",
+      "title": "Rail time-gap and vehicles in building",
+      "status": "static",
+      "owners": [
+        "0x755280",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720c13",
+          "role": "Check building definition type 0x60"
+        },
+        {
+          "rva": "0x720c29",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x755862",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Time gap mode"
+        },
+        {
+          "rva": "0x75590d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Variable time"
+        },
+        {
+          "rva": "0x7559d5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Fixed time"
+        },
+        {
+          "rva": "0x755b7c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Set static time gap"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.port_dock",
+      "title": "Ship dock body",
+      "status": "static",
+      "owners": [
+        "0x7deb70",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720a8d",
+          "role": "Check building definition type 0x2a"
+        },
+        {
+          "rva": "0x720aa7",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7dede8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Ship dock is working properly"
+        },
+        {
+          "rva": "0x7defd0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Ships"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.cableway",
+      "title": "Cableway engines and passenger/cargo body",
+      "status": "static",
+      "owners": [
+        "0x8078f0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72118f",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x80805c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Start cableway engine"
+        },
+        {
+          "rva": "0x808e16",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cabins in station"
+        },
+        {
+          "rva": "0x807bb9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cableway not connected"
+        },
+        {
+          "rva": "0x809d9c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cargo description"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.passenger_stations",
+      "title": "Passenger stations, terminals, and destinations",
+      "status": "static",
+      "owners": [
+        "0x80a180",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7211b8",
+          "role": "Check building definition type 0x1"
+        },
+        {
+          "rva": "0x7211cb",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x80ae8e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Platform/terminal is full!"
+        },
+        {
+          "rva": "0x80bd6a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Where should citizens be going to work?"
+        },
+        {
+          "rva": "0x80bdaa",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Where should citizens be going in their free time (passengers)?"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.cargo_stations",
+      "title": "Cargo station or terminal, fuel and stored vehicles",
+      "status": "static",
+      "owners": [
+        "0x80c290",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7211ae",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x80c530",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "This building has no connection to warehouses or factories!"
+        },
+        {
+          "rva": "0x80cc04",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Resources available from %ls:"
+        },
+        {
+          "rva": "0x80ced1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Stored vehicles"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.depot_coupling",
+      "title": "Depot coupling and train length checks",
+      "status": "static",
+      "owners": [
+        "0x8053c0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720ad5",
+          "role": "Check building definition type 0xf"
+        },
+        {
+          "rva": "0x720aef",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x805f37",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Connect used vehicle for transport"
+        },
+        {
+          "rva": "0x805fa8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Train is too long for this depot"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.depot_status",
+      "title": "Depot and line vehicles status",
+      "status": "static",
+      "owners": [
+        "0x7e0dd0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7e16d2",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of vehicles in depot"
+        },
+        {
+          "rva": "0x7e16ef",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of vehicles moving on line"
+        },
+        {
+          "rva": "0x7e1704",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of vehicles on the way to building"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.depot_location",
+      "title": "Vehicles inside and approaching a building",
+      "status": "static",
+      "owners": [
+        "0x7e2250"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7e250c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicles inside building"
+        },
+        {
+          "rva": "0x7e2669",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicles currently heading to this building"
+        },
+        {
+          "rva": "0x7e277b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No vehicles heading to building."
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.station_movement",
+      "title": "Vehicles at a building and route or rail availability",
+      "status": "static",
+      "owners": [
+        "0x7e2870"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7e4376",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Train is waiting for a free way"
+        },
+        {
+          "rva": "0x7e43bc",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicle cannot find route"
+        },
+        {
+          "rva": "0x7e441b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "From building"
+        },
+        {
+          "rva": "0x7e44e9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "To building"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.intersection",
+      "title": "Intersection editor and traffic-light cycles",
+      "status": "static",
+      "owners": [
+        "0x795810",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720781",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x795eb5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add/remove crossroad nodes"
+        },
+        {
+          "rva": "0x797b94",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Traffic light cycle settings"
+        },
+        {
+          "rva": "0x797d57",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Generates cycles with one active green lane"
+        },
+        {
+          "rva": "0x79694e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Accept changes"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.road_sign_zone",
+      "title": "Road-sign zone and speed limits",
+      "status": "static",
+      "owners": [
+        "0x799890",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720796",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x79a42c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Show the position of the next road sign"
+        },
+        {
+          "rva": "0x79a587",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Speed limit inside area"
+        },
+        {
+          "rva": "0x79a70e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "The area is not defined correctly"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.vehicle_picker",
+      "title": "Vehicle purchase, depot, storage and favorites browser",
+      "status": "static",
+      "owners": [
+        "0x84d720",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721388",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x84e3d0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vanilla items"
+        },
+        {
+          "rva": "0x84e417",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Workshop items"
+        },
+        {
+          "rva": "0x855849",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "In depot"
+        },
+        {
+          "rva": "0x855a90",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "In storage"
+        },
+        {
+          "rva": "0x854d2b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Right mouse click to add to favorites"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The vehicle object branch routes subtypes 9 and 10 here. Object categories 0xC, 0xD and 0xE also converge on this renderer."
+    },
+    {
+      "id": "objects.vehicle",
+      "title": "Vehicle body and transport variants",
+      "status": "static",
+      "owners": [
+        "0x813a40",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72073a",
+          "role": "Check object window category 1"
+        },
+        {
+          "rva": "0x72074e",
+          "role": "Test the two subtypes sent to the vehicle browser"
+        },
+        {
+          "rva": "0x720757",
+          "role": "Draw the vehicle body"
+        },
+        {
+          "rva": "0x81631c",
+          "role": "Register the vehicle add-stop action",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x816b49",
+          "role": "Register the vehicle depot action",
+          "symbol": "RegisterStockAction"
+        },
+        {
+          "rva": "0x817c14",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Launch"
+        },
+        {
+          "rva": "0x8184f1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Start train"
+        },
+        {
+          "rva": "0x8180e9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Change direction of train"
+        },
+        {
+          "rva": "0x81f5c5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current speed"
+        }
+      ],
+      "evidence": "Category 1 dispatches the normal vehicle window unless subtype 9 or 10 routes to the alternative picker. The two identifiers and visible labels are indexed at their registration or lookup call sites."
+    },
+    {
+      "id": "objects.vehicle_schedule",
+      "title": "Vehicle schedule, stops, depot and assigned line",
+      "status": "static",
+      "owners": [
+        "0x813a40"
+      ],
+      "anchors": [
+        {
+          "rva": "0x81777e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "New stop"
+        },
+        {
+          "rva": "0x817a1c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Copy schedule to another vehicle"
+        },
+        {
+          "rva": "0x817ab8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete stop"
+        },
+        {
+          "rva": "0x817d1e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Go to depot"
+        },
+        {
+          "rva": "0x826b86",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View line detail"
+        },
+        {
+          "rva": "0x8273fb",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Schedule - Station/Stop"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.vehicle_load_rules",
+      "title": "Vehicle passenger and cargo load filters",
+      "status": "static",
+      "owners": [
+        "0x813a40"
+      ],
+      "anchors": [
+        {
+          "rva": "0x823226",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Advanced setup"
+        },
+        {
+          "rva": "0x823f87",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Forbid this resource"
+        },
+        {
+          "rva": "0x8241da",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Carry only this resource"
+        },
+        {
+          "rva": "0x8244a4",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Reset resource settings"
+        },
+        {
+          "rva": "0x825681",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Discard all cargo"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.vehicle_service",
+      "title": "Vehicle refueling, wear and repair",
+      "status": "static",
+      "owners": [
+        "0x813a40"
+      ],
+      "anchors": [
+        {
+          "rva": "0x81d359",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Show range for refueling"
+        },
+        {
+          "rva": "0x81d54d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicle needs to refuel"
+        },
+        {
+          "rva": "0x81bf4f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Wear and tear"
+        },
+        {
+          "rva": "0x8214d2",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Allow for repair"
+        },
+        {
+          "rva": "0x821783",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Open window of repair station"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.vehicle_spacecraft",
+      "title": "Spacecraft and orbital vehicle controls",
+      "status": "static",
+      "owners": [
+        "0x813a40"
+      ],
+      "anchors": [
+        {
+          "rva": "0x8174d8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Detach from module"
+        },
+        {
+          "rva": "0x817559",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Attach to other module"
+        },
+        {
+          "rva": "0x817fc7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Initiate Reentry"
+        },
+        {
+          "rva": "0x818281",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Initiate Deorbit\r\nThe satellite will burn up in the atmosphere"
+        },
+        {
+          "rva": "0x8182b7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Autodestruct rocket"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.vehicle_load_filter_picker",
+      "title": "Cargo or passenger selection dialog",
+      "status": "static",
+      "owners": [
+        "0x82c230"
+      ],
+      "anchors": [
+        {
+          "rva": "0x8301f0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Open type selection"
+        },
+        {
+          "rva": "0x830242",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Open breed selection"
+        },
+        {
+          "rva": "0x830d46",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel entire selection"
+        },
+        {
+          "rva": "0x83196e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Selected resources"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.vehicle_inspection",
+      "title": "Vehicle specification and feature list",
+      "status": "static",
+      "owners": [
+        "0x7fee30"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7ff00a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cargo Type"
+        },
+        {
+          "rva": "0x7ff1f7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Maximum speed"
+        },
+        {
+          "rva": "0x80046e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Take-off distance"
+        },
+        {
+          "rva": "0x801318",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Fire bucket water capacity"
+        },
+        {
+          "rva": "0x8015c8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Features"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.vehicle_repair_detail",
+      "title": "Vehicle repair-detail overlay",
+      "status": "static",
+      "owners": [
+        "0x7f63e0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721420",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7f69d4",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Repair state"
+        },
+        {
+          "rva": "0x7f6c24",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Repair percent"
+        },
+        {
+          "rva": "0x7f7207",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Wear and tear after repair"
+        },
+        {
+          "rva": "0x7f792a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Repair cost"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.vehicle_parts",
+      "title": "Vehicle production relationships and consumers",
+      "status": "static",
+      "owners": [
+        "0x838580",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7203c7",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x838c41",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Produced in:"
+        },
+        {
+          "rva": "0x838cbb",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Used in:"
+        },
+        {
+          "rva": "0x838d35",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "To produce:"
+        },
+        {
+          "rva": "0x839e7b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Wagon"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.line_detail",
+      "title": "Line editor, schedule and spacing",
+      "status": "static",
+      "owners": [
+        "0x80e520",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72076c",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x80e9bd",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "New stop"
+        },
+        {
+          "rva": "0x810333",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Accept changes"
+        },
+        {
+          "rva": "0x8120d6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Line spacing is enabled."
+        },
+        {
+          "rva": "0x81271f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Average lap time"
+        },
+        {
+          "rva": "0x812944",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicles on line"
+        },
+        {
+          "rva": "0x810319",
+          "role": "Hit-test the Accept changes control",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x810362",
+          "role": "Gate commit on the stock input byte"
+        },
+        {
+          "rva": "0x810390",
+          "role": "Call the line commit path after acceptance"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.line_list",
+      "title": "Line list, sorting and creation",
+      "status": "static",
+      "owners": [
+        "0x377700",
+        "0x3367f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d926",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x377ccc",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new line"
+        },
+        {
+          "rva": "0x377f40",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete line"
+        },
+        {
+          "rva": "0x378373",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View line detail"
+        },
+        {
+          "rva": "0x378bd7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sort by number of vehicles"
+        },
+        {
+          "rva": "0x379ca8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of lines"
+        },
+        {
+          "rva": "0x377cac",
+          "role": "Hit-test the Create new line control",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x377d02",
+          "role": "Gate the create path on the stock input byte"
+        },
+        {
+          "rva": "0x377d57",
+          "role": "Create a line using the transport category selected above"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The frame dispatch compares the null-terminated selector text lines at 0x33D903."
+    },
+    {
+      "id": "objects.citizen",
+      "title": "Citizen, tourist and foreign-worker details",
+      "status": "static",
+      "owners": [
+        "0x7f91d0",
+        "0x80d480",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x80d508",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7fa8e3",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Home building"
+        },
+        {
+          "rva": "0x7fb1d3",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Check this citizen"
+        },
+        {
+          "rva": "0x7fe3a6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Education level"
+        },
+        {
+          "rva": "0x7fc985",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Working at"
+        },
+        {
+          "rva": "0x7fa5d6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tourist spend"
+        },
+        {
+          "rva": "0x7fde68",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Waiting on platform"
+        },
+        {
+          "rva": "0x720725",
+          "role": "Check object-window category 2"
+        },
+        {
+          "rva": "0x720730",
+          "role": "Enter the citizen wrapper"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Object category 2 calls the small wrapper at 0x720730. The full renderer also has two direct frame callers at 0x34B29F and 0x34B2E8."
+    },
+    {
+      "id": "objects.citizen_needs",
+      "title": "Citizen present and past demands",
+      "status": "static",
+      "owners": [
+        "0x7f91d0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7fcdc1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current demands (amount / satisfaction)"
+        },
+        {
+          "rva": "0x7fd251",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Past days demands, unsatisfied"
+        },
+        {
+          "rva": "0x7fd3da",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Urgent! Needs an ambulance and transportation to hospital."
+        },
+        {
+          "rva": "0x7fe237",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Total time traveling"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.city",
+      "title": "City or area window, establishment and rename",
+      "status": "static",
+      "owners": [
+        "0x80d530",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720705",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x80d7c7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Rename"
+        },
+        {
+          "rva": "0x80d807",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View"
+        },
+        {
+          "rva": "0x80d9ae",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Date established"
+        },
+        {
+          "rva": "0x80def3",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "WARNING: Changing settings in this window will change settings for all residential buildings in this city!"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Object category 3 has city branches with and without an accounting-office body."
+    },
+    {
+      "id": "objects.object_lists",
+      "title": "Vehicles, buildings, production and city lists",
+      "status": "static",
+      "owners": [
+        "0x36c200",
+        "0x3367f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d8f6",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x36c6e5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Show wear and tear"
+        },
+        {
+          "rva": "0x36c76e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Availability by year"
+        },
+        {
+          "rva": "0x36c8f4",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Production and export"
+        },
+        {
+          "rva": "0x36f537",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building / Next stop"
+        },
+        {
+          "rva": "0x375fe4",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Name of city/area"
+        },
+        {
+          "rva": "0x3763a9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of buildings"
+        },
+        {
+          "rva": "0x36eaf6",
+          "role": "Read primary press in the Sort by control's branch",
+          "symbol": "C3D_INPUT::GetMouseLeftPress"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The frame dispatch compares list at 0x33D8D7. These are branches in a shared list owner."
+    },
+    {
+      "id": "objects.resource_locations",
+      "title": "Resource inventories and location lookup",
+      "status": "static",
+      "owners": [
+        "0x35e640",
+        "0x3367f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d5f5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x35f1dc",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Total amount"
+        },
+        {
+          "rva": "0x35f339",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "In vehicles"
+        },
+        {
+          "rva": "0x35f481",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "In buildings"
+        },
+        {
+          "rva": "0x36065c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Where the resource (%ls) located:"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.population_demographics",
+      "title": "Demographic structure and population counters",
+      "status": "static",
+      "owners": [
+        "0x3632e0",
+        "0x365f10"
+      ],
+      "anchors": [
+        {
+          "rva": "0x366285",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x3633d9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Actual population"
+        },
+        {
+          "rva": "0x363584",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Demographic structure"
+        },
+        {
+          "rva": "0x363f30",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Unemployed workers"
+        },
+        {
+          "rva": "0x36493f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Education"
+        },
+        {
+          "rva": "0x365351",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Car owners"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The counters are shared by both population render paths and the accounting office."
+    },
+    {
+      "id": "objects.population_history",
+      "title": "Population graphs, history and welfare",
+      "status": "static",
+      "owners": [
+        "0x365f10",
+        "0x36a0e0",
+        "0x3367f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d930",
+          "role": "Load the population selector literal"
+        },
+        {
+          "rva": "0x33d946",
+          "role": "Read the mode byte used to choose a population variant"
+        },
+        {
+          "rva": "0x33d94f",
+          "role": "Invoke one native population renderer"
+        },
+        {
+          "rva": "0x33d959",
+          "role": "Invoke the alternate native population renderer"
+        },
+        {
+          "rva": "0x3662ad",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Demographic trends over time"
+        },
+        {
+          "rva": "0x36a946",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Government loyalty"
+        },
+        {
+          "rva": "0x36aac7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clothing quality"
+        }
+      ],
+      "evidence": "The frame compares the selector string population and branches on game object +0x10438. Both renderer calls and their labels are separately identified.",
+      "notes": "The meaning of the shared mode byte remains to be confirmed in-world."
+    },
+    {
+      "id": "objects.economy_trade",
+      "title": "Trade and domestic production statistics",
+      "status": "static",
+      "owners": [
+        "0x380930",
+        "0x392c20",
+        "0x3367f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d863",
+          "role": "Load the trade selector literal"
+        },
+        {
+          "rva": "0x33d89c",
+          "role": "Read the shared mode byte for the trade renderer"
+        },
+        {
+          "rva": "0x33d8a6",
+          "role": "Dispatch to one native trade variant"
+        },
+        {
+          "rva": "0x33d8ca",
+          "role": "Dispatch to the other native trade variant"
+        },
+        {
+          "rva": "0x38b826",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Domestic production & consumption"
+        },
+        {
+          "rva": "0x39e553",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current prices on the global market"
+        }
+      ],
+      "evidence": "The frame compares the selector trade before branching on game object +0x10438. Both matching owners include live market and domestic economy labels.",
+      "notes": "The matched byte selects between the two code paths. The player-facing distinction is unresolved."
+    },
+    {
+      "id": "objects.economy_resources",
+      "title": "Resource receipts and outflows",
+      "status": "static",
+      "owners": [
+        "0x4e09d0",
+        "0x392c20"
+      ],
+      "anchors": [
+        {
+          "rva": "0x39fad8",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x4e0c8a",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Select resource"
+        },
+        {
+          "rva": "0x4e1092",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Goods receipt"
+        },
+        {
+          "rva": "0x4e1695",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Goods issue"
+        },
+        {
+          "rva": "0x4e1f4c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicle fuel"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.economy_loan_list",
+      "title": "Loans, borrowing and due balances",
+      "status": "static",
+      "owners": [
+        "0x4d33c0",
+        "0x380930"
+      ],
+      "anchors": [
+        {
+          "rva": "0x3812bd",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x4d34f6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Actual loans in rubles"
+        },
+        {
+          "rva": "0x4d497c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Borrow money"
+        },
+        {
+          "rva": "0x4d5460",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Maximum amount you can borrow now:"
+        },
+        {
+          "rva": "0x4d56e1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Amount due tomorrow:"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The alternate economy branch calls the matching owner 0x4D96A0 at 0x39384C."
+    },
+    {
+      "id": "objects.economy_loan_detail",
+      "title": "Loan terms and repayment",
+      "status": "static",
+      "owners": [
+        "0x4d5f00",
+        "0x380930"
+      ],
+      "anchors": [
+        {
+          "rva": "0x380a31",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x4d62d6",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Information about loan"
+        },
+        {
+          "rva": "0x4d6846",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Contract duration"
+        },
+        {
+          "rva": "0x4d6a30",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Penalty interest rate"
+        },
+        {
+          "rva": "0x4d6d31",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Return money"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The alternate economy branch calls 0x4DDE30 at 0x392D9D."
+    },
+    {
+      "id": "objects.economy_tourism",
+      "title": "Tourism arrivals, losses and ratings",
+      "status": "static",
+      "owners": [
+        "0x4d7290",
+        "0x380930"
+      ],
+      "anchors": [
+        {
+          "rva": "0x3812cf",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x4d74c2",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tourists entered the republic"
+        },
+        {
+          "rva": "0x4d76ba",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tourists died"
+        },
+        {
+          "rva": "0x4d7caa",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Soviet tourists"
+        },
+        {
+          "rva": "0x4d80fd",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Average trip score"
+        },
+        {
+          "rva": "0x4d82a5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Western tourists"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The alternate economy branch calls 0x4DC190 at 0x3938B5."
+    },
+    {
+      "id": "objects.economy_crime",
+      "title": "Crime counts and police or court outcomes",
+      "status": "static",
+      "owners": [
+        "0x4d8910",
+        "0x380930"
+      ],
+      "anchors": [
+        {
+          "rva": "0x38130f",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x4d8aad",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Reported crimes"
+        },
+        {
+          "rva": "0x4d8ac9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Minor crime"
+        },
+        {
+          "rva": "0x4d8b39",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Police did not investigate crime"
+        },
+        {
+          "rva": "0x4d8b55",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Court did not issue a verdict"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "The alternate branch calls 0x4DD3B0 at 0x39393F. The accounting office also calls this renderer."
+    },
+    {
+      "id": "objects.date_range",
+      "title": "Statistical date-range selectors",
+      "status": "static",
+      "owners": [
+        "0x37e160"
+      ],
+      "anchors": [
+        {
+          "rva": "0x37e8b7",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Start date"
+        },
+        {
+          "rva": "0x37f5f5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "End date"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.research_tree",
+      "title": "Research categories and university requirements",
+      "status": "static",
+      "owners": [
+        "0x837310",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7203b6",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x837fde",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Medical university"
+        },
+        {
+          "rva": "0x8380ab",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Technical university"
+        },
+        {
+          "rva": "0x838170",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Party Headquarters"
+        },
+        {
+          "rva": "0x838235",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Space university"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Modal kind 0x22 in window +0x34 selects this renderer."
+    },
+    {
+      "id": "objects.research_unlocks",
+      "title": "Research unlocks for buildings and tools",
+      "status": "static",
+      "owners": [
+        "0x835230",
+        "0x837310"
+      ],
+      "anchors": [
+        {
+          "rva": "0x8383ce",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x8362c8",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Research unlocks:"
+        },
+        {
+          "rva": "0x83633f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Unlocks buildings"
+        },
+        {
+          "rva": "0x836411",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Unlocks tools"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.restricted_tool_requirements",
+      "title": "Required research and View resources control",
+      "status": "static",
+      "owners": [
+        "0x4e63b0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x4e655c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Required research"
+        },
+        {
+          "rva": "0x4e65b9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View resources"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.notifications_bar",
+      "title": "Notification strip, paging, deletion and minimize",
+      "status": "static",
+      "owners": [
+        "0x4eb040"
+      ],
+      "anchors": [
+        {
+          "rva": "0x4ebd36",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View all messages"
+        },
+        {
+          "rva": "0x4ebfc5",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Newer messages"
+        },
+        {
+          "rva": "0x4ec067",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Older messages"
+        },
+        {
+          "rva": "0x4ec0f0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete all messages"
+        },
+        {
+          "rva": "0x4ec185",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Minimize"
+        }
+      ],
+      "evidence": "The recorded native language calls resolve the listed controls or readouts within the same renderer."
+    },
+    {
+      "id": "objects.notifications_history",
+      "title": "Notification history and sorting",
+      "status": "static",
+      "owners": [
+        "0x3a4260",
+        "0x3367f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d6e6",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x3a4f75",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notification message"
+        },
+        {
+          "rva": "0x3a4f15",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sort by"
+        },
+        {
+          "rva": "0x3a50f9",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "City/area"
+        },
+        {
+          "rva": "0x3a5280",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Date added"
+        },
+        {
+          "rva": "0x3a4b27",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete all messages"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.notification_detail",
+      "title": "Notification detail, event location and dismissal",
+      "status": "static",
+      "owners": [
+        "0x4f11c0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7205f5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x4f121c",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notification message"
+        },
+        {
+          "rva": "0x4f15a1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View place of event"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Object window category 5 selects this renderer. Other notification functions format the content for specific event kinds."
+    },
+    {
+      "id": "objects.questions_answers",
+      "title": "Questions and answers window",
+      "status": "static",
+      "owners": [
+        "0x4b3a80",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7205e0",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x4b3b3b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Questions and answers"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Object category 7 reaches this renderer. The frame also has a separate qa selector at 0x33D963."
+    },
+    {
+      "id": "objects.scenarios_window",
+      "title": "Scenario reward, requirements and running state",
+      "status": "static",
+      "owners": [
+        "0x845f00",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720579",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x84651f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Reward"
+        },
+        {
+          "rva": "0x8466aa",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Research"
+        },
+        {
+          "rva": "0x84693b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Blueprints"
+        },
+        {
+          "rva": "0x846f5b",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Scenario is already running."
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Modal kind 0x29 routes to this renderer."
+    },
+    {
+      "id": "objects.visitor_branch_16",
+      "title": "Visitor facility type 0x16",
+      "status": "static",
+      "owners": [
+        "0x75eed0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720c7f",
+          "role": "Check building definition type 0x16"
+        },
+        {
+          "rva": "0x720c95",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x75f02e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building closed due to bad weather"
+        },
+        {
+          "rva": "0x75faca",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of staff"
+        },
+        {
+          "rva": "0x75fe16",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Visitors waiting in front"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Building type 0x16 selects this body. The precise player-facing facility name remains unresolved."
+    },
+    {
+      "id": "objects.visitor_branch_18",
+      "title": "Visitor facility type 0x18",
+      "status": "static",
+      "owners": [
+        "0x7600f0",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720c9f",
+          "role": "Check building definition type 0x18"
+        },
+        {
+          "rva": "0x720cb5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x76024e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building closed due to bad weather"
+        },
+        {
+          "rva": "0x760cfa",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of staff"
+        },
+        {
+          "rva": "0x761046",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Visitors waiting in front"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels.",
+      "notes": "Building type 0x18 selects this body. The precise player-facing facility name remains unresolved."
+    },
+    {
+      "id": "objects.special_cableway_pole",
+      "title": "Cableway pole connection status",
+      "status": "static",
+      "owners": [
+        "0x7d0390",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720ff2",
+          "role": "Check building definition type 0xb"
+        },
+        {
+          "rva": "0x721022",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7d054d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cableway pole is not connected"
+        },
+        {
+          "rva": "0x72100f",
+          "role": "Select the cableway-pole variant when subtype equals 0x20"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.sewage_inout",
+      "title": "Sewage input or output storage gauges",
+      "status": "static",
+      "owners": [
+        "0x7c8240",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72108f",
+          "role": "Check building definition type 0x5e"
+        },
+        {
+          "rva": "0x7210a5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7c8918",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage filling"
+        },
+        {
+          "rva": "0x7c892d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage pollution"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.sewage_powered",
+      "title": "Powered sewage equipment",
+      "status": "static",
+      "owners": [
+        "0x7c8a70",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7210af",
+          "role": "Check building definition type 0x5d"
+        },
+        {
+          "rva": "0x7210c5",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7c8bb0",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building is without power supply"
+        },
+        {
+          "rva": "0x7c961e",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage filling"
+        },
+        {
+          "rva": "0x7c9633",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage pollution"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.simple_network_priority",
+      "title": "Network capacity and priority warning",
+      "status": "static",
+      "owners": [
+        "0x759650",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x721331",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x759b3f",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Potential capacity problem (too many connections)"
+        },
+        {
+          "rva": "0x759d17",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Higher priority"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.network_priority_body",
+      "title": "Network input or output priority body",
+      "status": "static",
+      "owners": [
+        "0x7c7d30",
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72106f",
+          "role": "Check building definition type 0x5b"
+        },
+        {
+          "rva": "0x721085",
+          "role": "Dispatch to the native renderer"
+        },
+        {
+          "rva": "0x7c7e0d",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Higher priority"
+        },
+        {
+          "rva": "0x7c7fb1",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Import"
+        },
+        {
+          "rva": "0x7c8006",
+          "role": "Resolve the stock text for this control or readout",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Export"
+        }
+      ],
+      "evidence": "The renderer is reached by the recorded native call and resolves the listed screen-specific labels."
+    },
+    {
+      "id": "objects.checkbox_helper",
+      "title": "Shared native checkbox and residence move-in switch",
+      "status": "static",
+      "owners": [
+        "0x3b4740",
+        "0x79e790"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7a0457",
+          "role": "Resolve the residence checkbox caption",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Allow citizens to move into this building"
+        },
+        {
+          "rva": "0x7a046e",
+          "role": "Read the building's current move-in byte"
+        },
+        {
+          "rva": "0x7a04b2",
+          "role": "Pass the temporary checkbox state to the shared helper"
+        },
+        {
+          "rva": "0x3b4871",
+          "role": "Hit-test the checkbox in the shared helper",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x3b4895",
+          "role": "Read the input byte on the hovered, enabled path"
+        },
+        {
+          "rva": "0x3b495c",
+          "role": "Draw the native checkbox texture",
+          "symbol": "C3D_PANEL2D::Draw"
+        },
+        {
+          "rva": "0x7a04f5",
+          "role": "Write the normalized checkbox result back to the building"
+        }
+      ],
+      "evidence": "The residence passes a pointer to a temporary state integer to the helper. The result controls building +0x1414. The native call catalog has 142 direct call sites for this shared helper."
+    },
+    {
+      "id": "objects.auto_replacement_source",
+      "title": "Automatic vehicle replacement source picker",
+      "status": "static",
+      "owners": [
+        "0x629fb0",
+        "0x62e070",
+        "0x62b6f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x62e3cf",
+          "role": "Draw the replacement type-row picker entry"
+        },
+        {
+          "rva": "0x62bb7f",
+          "role": "Tail-enter the source chooser from the replacement picker"
+        },
+        {
+          "rva": "0x62a34a",
+          "role": "Reference the ReplaceVehicleViaTab control binding"
+        },
+        {
+          "rva": "0x62a67f",
+          "role": "Resolve depot source heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "In depot"
+        },
+        {
+          "rva": "0x62a745",
+          "role": "Resolve unsuitable-vehicle warning",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Unsuitable vehicles"
+        },
+        {
+          "rva": "0x62a82b",
+          "role": "Resolve empty-depot state",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No vehicle in depot"
+        },
+        {
+          "rva": "0x62aaab",
+          "role": "Resolve storage source heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "In storage"
+        },
+        {
+          "rva": "0x62b5b0",
+          "role": "Resolve a type that cannot be bought",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "This vehicle type cannot be bought for money"
+        }
+      ],
+      "evidence": "The picker routes from the used-types replacement renderer through a direct tail jump. It compares the ReplaceVehicleViaTab string and formats depot, stored-vehicle, and purchase choices."
+    },
+    {
+      "id": "objects.auto_replacement_settings",
+      "title": "Automatic vehicle replacement settings and decision list",
+      "status": "static",
+      "owners": [
+        "0x62c1c0",
+        "0x639f60"
+      ],
+      "anchors": [
+        {
+          "rva": "0x63a3e3",
+          "role": "Dispatch to replacement settings from its initialization path"
+        },
+        {
+          "rva": "0x62c220",
+          "role": "Resolve the source-method section",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Method of replacement"
+        },
+        {
+          "rva": "0x62c43b",
+          "role": "Resolve depot method",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "From depot"
+        },
+        {
+          "rva": "0x62c553",
+          "role": "Resolve vehicle-storage method",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "From vehicle storage"
+        },
+        {
+          "rva": "0x62c66b",
+          "role": "Resolve purchase method",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Purchase new"
+        },
+        {
+          "rva": "0x62c812",
+          "role": "Resolve wear threshold",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Wear and tear"
+        },
+        {
+          "rva": "0x62c965",
+          "role": "Resolve age threshold",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicle age"
+        },
+        {
+          "rva": "0x62d579",
+          "role": "Resolve Workplace / Line column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Workplace / Line"
+        },
+        {
+          "rva": "0x62d9ce",
+          "role": "Resolve send-to-scrapyard action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Send to scrapyard"
+        }
+      ],
+      "evidence": "The owner contains the source and replacement predicates and table headings for this screen. The initialization route at 0x63A3E3 also invokes this body."
+    },
+    {
+      "id": "objects.auto_replacement_history",
+      "title": "Automatic vehicle replacement history",
+      "status": "static",
+      "owners": [
+        "0x6314c0",
+        "0x63a420"
+      ],
+      "anchors": [
+        {
+          "rva": "0x63a665",
+          "role": "Resolve the history view name in the replacement screen",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "History of automatic vehicle replacement"
+        },
+        {
+          "rva": "0x63a9c5",
+          "role": "Enter the replacement history renderer"
+        },
+        {
+          "rva": "0x631eb6",
+          "role": "Resolve history page numbering",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Page %d of %d"
+        },
+        {
+          "rva": "0x631f54",
+          "role": "Resolve history record count",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of records"
+        },
+        {
+          "rva": "0x632000",
+          "role": "Resolve the empty history state",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No record"
+        }
+      ],
+      "evidence": "The parent replacement owner contains the History of automatic vehicle replacement title and calls this owner before its per-vehicle-type setup flow."
+    },
+    {
+      "id": "objects.auto_replacement_types",
+      "title": "Automatic vehicle replacement used-types list",
+      "status": "static",
+      "owners": [
+        "0x62e070",
+        "0x63a420"
+      ],
+      "anchors": [
+        {
+          "rva": "0x63bab9",
+          "role": "Resolve the List of used types title in the parent",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "List of used types"
+        },
+        {
+          "rva": "0x63bc3b",
+          "role": "Draw the list of used vehicle types"
+        },
+        {
+          "rva": "0x62e3cf",
+          "role": "Enter the per-type replacement picker"
+        },
+        {
+          "rva": "0x62e7e3",
+          "role": "Resolve type-page numbering",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Page %d of %d"
+        },
+        {
+          "rva": "0x62e882",
+          "role": "Resolve type count",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Number of types"
+        }
+      ],
+      "evidence": "The list is called within the same replacement screen as its section title. Its row logic enters a picker with ReplaceVehicleViaTab and depot, storage and purchase controls."
+    },
+    {
+      "id": "objects.research_unlock_card_popup",
+      "title": "Research unlock card popup callback",
+      "status": "static",
+      "owners": [
+        "0x41cd0",
+        "0x835230"
+      ],
+      "anchors": [
+        {
+          "rva": "0x8362c8",
+          "role": "Resolve Research unlocks in the research tree",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Research unlocks:"
+        },
+        {
+          "rva": "0x8364e7",
+          "role": "Take the address of the unlock-card body"
+        },
+        {
+          "rva": "0x8364f5",
+          "role": "Install the card body in the native window draw callback"
+        },
+        {
+          "rva": "0x836505",
+          "role": "Open the shared popup"
+        },
+        {
+          "rva": "0x41e68",
+          "role": "Resolve the popup unlock summary",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Research unlocks:"
+        },
+        {
+          "rva": "0x4220f",
+          "role": "Resolve buildings unlock heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Unlocks buildings"
+        },
+        {
+          "rva": "0x42aab",
+          "role": "Resolve tools unlock heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Unlocks tools"
+        }
+      ],
+      "evidence": "The research overview installs 0x41CD0 into popup object +0x80. The popup has its own unlock headings and layout calls."
+    },
+    {
+      "id": "objects.trade_graph_legend",
+      "title": "Historical trade graph series labels",
+      "status": "static",
+      "owners": [
+        "0x323fe0",
+        "0x392c20",
+        "0x85d3d0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x3a1337",
+          "role": "Enter the graph code from the historical trade body"
+        },
+        {
+          "rva": "0x85d5c7",
+          "role": "Invoke the chart label helper"
+        },
+        {
+          "rva": "0x85dadd",
+          "role": "Invoke the alternate chart label helper path"
+        },
+        {
+          "rva": "0x32408f",
+          "role": "Resolve export series label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Export of resources"
+        },
+        {
+          "rva": "0x324295",
+          "role": "Resolve import series label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Import of resources"
+        },
+        {
+          "rva": "0x324d82",
+          "role": "Resolve separated waste series label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Separated waste"
+        },
+        {
+          "rva": "0x324de9",
+          "role": "Resolve burned waste series label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Burned waste"
+        },
+        {
+          "rva": "0x85db65",
+          "role": "Resolve the ruble-side tourism-spending series key"
+        }
+      ],
+      "evidence": "Both callers are inside the chart renderer used by the historical economy and crime or tourism graph bodies. The chart renderer references graph_resource_tourism_spent_stuf_rub and its USD counterpart."
+    },
+    {
+      "id": "objects.load_hint_worker",
+      "title": "Loading-screen illustration and hint worker",
+      "status": "static",
+      "owners": [
+        "0x4d2490",
+        "0x4d0e70",
+        "0x4d23b0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x4d214c",
+          "role": "Reference the loading photo frame texture"
+        },
+        {
+          "rva": "0x4d218a",
+          "role": "Reference the loading hint frame texture"
+        },
+        {
+          "rva": "0x4d21c8",
+          "role": "Reference the loading star texture"
+        },
+        {
+          "rva": "0x4d2272",
+          "role": "Pass the loading-worker entry point by address"
+        },
+        {
+          "rva": "0x4d227d",
+          "role": "Start the worker with the CRT _beginthreadex import"
+        },
+        {
+          "rva": "0x4d23b4",
+          "role": "Run the loading worker body"
+        },
+        {
+          "rva": "0x4d3018",
+          "role": "Resolve the stock Hint caption",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Hint:"
+        }
+      ],
+      "evidence": "The initializer loads photo_window.dds, hint_window.dds and loading_star.dds, then passes 0x4D23B0 to _beginthreadex. That entry immediately calls 0x4D2490."
+    },
+    {
+      "id": "objects.construction_excavator_warning",
+      "title": "Construction tool missing-excavator warning",
+      "status": "static",
+      "owners": [
+        "0x5230e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x53d59d",
+          "role": "Read the right-button transition before deciding whether to open the warning",
+          "symbol": "C3D_INPUT::GetMouseRightPressAOff"
+        },
+        {
+          "rva": "0x53d5b7",
+          "role": "Resolve the unemployed-citizen alternative text",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "(or unemployed citizens in residential buildings or labour halls)"
+        },
+        {
+          "rva": "0x53d5cc",
+          "role": "Resolve the free excavator warning",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "You need a free excavator \r\nin depot or construction office"
+        },
+        {
+          "rva": "0x53d5e6",
+          "role": "Combine the warning strings into the message buffer"
+        },
+        {
+          "rva": "0x53d61f",
+          "role": "Pass the message buffer to the native object-window opener"
+        }
+      ],
+      "evidence": "This long owner serves construction and terrain work. The identified branch has specific localized excavator strings and a direct window-opening call.",
+      "notes": "The evidence covers this warning branch inside a much larger tool routine."
+    },
+    {
+      "id": "objects.world_import_deleted_objects",
+      "title": "World import and deleted-object diagnostics",
+      "status": "static",
+      "owners": [
+        "0x455300",
+        "0x2a83e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x2afffa",
+          "role": "Pass the Importing game files progress text into the loading path"
+        },
+        {
+          "rva": "0x2b000b",
+          "role": "Call the world importer in that loading phase"
+        },
+        {
+          "rva": "0x455bc0",
+          "role": "Load the Import - Notification Messages progress caption"
+        },
+        {
+          "rva": "0x45ba1d",
+          "role": "Load the Import - Check buildings progress caption"
+        },
+        {
+          "rva": "0x45ba56",
+          "role": "Resolve the deleted-buildings diagnostic",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building(s) deleted"
+        },
+        {
+          "rva": "0x45ba6b",
+          "role": "Resolve the deleted-vehicles diagnostic",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicle(s) deleted\r\n"
+        }
+      ],
+      "evidence": "The parent places this routine between Importing game files - creating arrays and Loading weathers. The body reads world-import records and formats localized diagnostics.",
+      "notes": "The importer produces text for loading and notifications. Its body performs world-state import and verification."
+    },
+    {
+      "id": "objects.popup_controller",
+      "title": "Shared popup dispatcher and default confirm/cancel body",
+      "status": "static",
+      "owners": [
+        "0x3e0f0",
+        "0x3367f0",
+        "0x3ef90",
+        "0x3eb80"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33dcab",
+          "role": "Dispatch the game popup object from the simulation frame"
+        },
+        {
+          "rva": "0x3ef9e",
+          "role": "Read the optional body callback from popup +0x80"
+        },
+        {
+          "rva": "0x3efad",
+          "role": "Call the installed body"
+        },
+        {
+          "rva": "0x3efb1",
+          "role": "Call the default confirmation body when the callback pointer is zero"
+        },
+        {
+          "rva": "0x3e889",
+          "role": "Resolve the default confirmation label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Confirm"
+        },
+        {
+          "rva": "0x3ea38",
+          "role": "Resolve the default cancel label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel"
+        },
+        {
+          "rva": "0x3efb6",
+          "role": "Read the popup completion code"
+        },
+        {
+          "rva": "0x3efc1",
+          "role": "Invoke the accepted-result handler"
+        },
+        {
+          "rva": "0x3ebcb",
+          "role": "Call the installed apply callback at popup +0x78"
+        }
+      ],
+      "evidence": "The simulation frame drives the popup in game object +0x13CA8. The shared dispatcher checks its body callback at +0x80, selects a stock fallback when needed, and forwards accepted results through +0x78 with context loaded from +0x70."
+    },
+    {
+      "id": "objects.storage_percent_popup",
+      "title": "Storage allocation percentage popup",
+      "status": "static",
+      "owners": [
+        "0x3f680",
+        "0x73cdb0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7440bf",
+          "role": "Take the storage percentage editor address"
+        },
+        {
+          "rva": "0x7440c6",
+          "role": "Install it into popup +0x80"
+        },
+        {
+          "rva": "0x7440db",
+          "role": "Install the storage apply callback"
+        },
+        {
+          "rva": "0x7440ee",
+          "role": "Open the popup from the shared storage body"
+        },
+        {
+          "rva": "0x3fde7",
+          "role": "Resolve Clear all percent",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clear all percent"
+        },
+        {
+          "rva": "0x40010",
+          "role": "Resolve Confirm",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Confirm"
+        },
+        {
+          "rva": "0x4015f",
+          "role": "Resolve Cancel",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel"
+        }
+      ],
+      "evidence": "The storage renderer 0x73CDB0 installs this body and a separate apply callback. The renderer shares the existing resource-limit and storage-filter code."
+    },
+    {
+      "id": "objects.replacement_type_filter",
+      "title": "Vehicle type selector popup",
+      "status": "static",
+      "owners": [
+        "0x40220",
+        "0x62f230",
+        "0x856dc0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x62f688",
+          "role": "Resolve Filter by type in the vehicle replacement caller",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Filter by type"
+        },
+        {
+          "rva": "0x62f69d",
+          "role": "Take the shared type filter body address"
+        },
+        {
+          "rva": "0x62f6ab",
+          "role": "Install the body callback into popup +0x80"
+        },
+        {
+          "rva": "0x62f6d1",
+          "role": "Open the chooser"
+        },
+        {
+          "rva": "0x409ac",
+          "role": "Resolve Show all in the chooser",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Show all"
+        },
+        {
+          "rva": "0x857335",
+          "role": "Reference the same chooser from the vehicle browser"
+        },
+        {
+          "rva": "0x857aab",
+          "role": "Reference the same chooser from another vehicle browser path"
+        }
+      ],
+      "evidence": "The replacement type filter and two related vehicle browser paths install the same popup body. Their callers install distinct apply handlers."
+    },
+    {
+      "id": "objects.vehicle_sort_popup",
+      "title": "Vehicle browser and replacement sort popup",
+      "status": "static",
+      "owners": [
+        "0x40b40",
+        "0x62f770",
+        "0x84d720"
+      ],
+      "anchors": [
+        {
+          "rva": "0x62fb42",
+          "role": "Take the shared sort body address in the replacement flow"
+        },
+        {
+          "rva": "0x62fb4b",
+          "role": "Install the replacement sort body into popup +0x80"
+        },
+        {
+          "rva": "0x62fb6f",
+          "role": "Open the replacement sort popup"
+        },
+        {
+          "rva": "0x84f2eb",
+          "role": "Reference the same sort body from vehicle browser"
+        },
+        {
+          "rva": "0x41100",
+          "role": "Resolve Sort ascending",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sort ascending"
+        },
+        {
+          "rva": "0x41267",
+          "role": "Resolve Sort descending",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sort descending"
+        }
+      ],
+      "evidence": "The vehicle browser and replacement-related caller both install this sort body. Stock ascending and descending options are resolved inside it."
+    },
+    {
+      "id": "objects.vehicle_filter_variant",
+      "title": "Vehicle browser Show all filter variant",
+      "status": "static",
+      "owners": [
+        "0x414a0",
+        "0x856dc0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x858040",
+          "role": "Take the alternate vehicle filter body address"
+        },
+        {
+          "rva": "0x85804a",
+          "role": "Install the alternate body callback"
+        },
+        {
+          "rva": "0x85805f",
+          "role": "Install the browser-specific apply callback"
+        },
+        {
+          "rva": "0x85806e",
+          "role": "Open this variant with the browser context"
+        },
+        {
+          "rva": "0x41b39",
+          "role": "Resolve Show all",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Show all"
+        }
+      ],
+      "evidence": "A chained fragment of the vehicle browser installs this body and its own apply callback. The exact player-facing filter field remains unresolved."
+    },
+    {
+      "id": "objects.big_container_contents_popup",
+      "title": "Big garbage container contents chooser",
+      "status": "static",
+      "owners": [
+        "0x42e90",
+        "0x73b390"
+      ],
+      "anchors": [
+        {
+          "rva": "0x73c22b",
+          "role": "Resolve Set what to store in storage in the caller",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "(Click) Set what to store in storage"
+        },
+        {
+          "rva": "0x73c353",
+          "role": "Resolve Store this item in the caller",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Store this item"
+        },
+        {
+          "rva": "0x73c3ff",
+          "role": "Take the container contents popup body address"
+        },
+        {
+          "rva": "0x73c406",
+          "role": "Install the body at popup +0x80"
+        },
+        {
+          "rva": "0x73c41e",
+          "role": "Open the popup from the garbage-container renderer"
+        },
+        {
+          "rva": "0x4393d",
+          "role": "Resolve popup Cancel",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel"
+        }
+      ],
+      "evidence": "The big garbage-container body contains the storage content actions and installs this otherwise sparsely labelled popup through its own callback slot."
+    },
+    {
+      "id": "objects.assignment_reorder_popup",
+      "title": "Reorder assignments and office connections",
+      "status": "static",
+      "owners": [
+        "0x43a70",
+        "0x778fb0",
+        "0x77d190",
+        "0x781510",
+        "0x7a8970"
+      ],
+      "anchors": [
+        {
+          "rva": "0x77b523",
+          "role": "Take the reorder body address from the road distribution renderer"
+        },
+        {
+          "rva": "0x77b52a",
+          "role": "Install the body callback"
+        },
+        {
+          "rva": "0x77f5fb",
+          "role": "Take the body address from the rail distribution renderer"
+        },
+        {
+          "rva": "0x78308c",
+          "role": "Take the body address from the forklift distribution renderer"
+        },
+        {
+          "rva": "0x7a979d",
+          "role": "Take the body address from the assigned-work renderer"
+        },
+        {
+          "rva": "0x44106",
+          "role": "Resolve the drag up or down instruction",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Hold left-mouse button and move up or down"
+        },
+        {
+          "rva": "0x442f3",
+          "role": "Resolve Confirm",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Confirm"
+        },
+        {
+          "rva": "0x44423",
+          "role": "Resolve Cancel",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel"
+        }
+      ],
+      "evidence": "Road, rail and forklift office task renderers and the shared work assignment renderer install the same drag-to-reorder body with their own result handlers."
+    },
+    {
+      "id": "objects.citizen_destination_percent_popup",
+      "title": "Citizen destination percentages popup",
+      "status": "static",
+      "owners": [
+        "0x44b30",
+        "0x7b42c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7b43b4",
+          "role": "Resolve the work destination section",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Where should citizens be going to work?"
+        },
+        {
+          "rva": "0x7b43da",
+          "role": "Resolve the free-time passenger destination section",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Where should citizens be going in their free time (passengers)?"
+        },
+        {
+          "rva": "0x7b4400",
+          "role": "Resolve the student destination section",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Where should students be trying to attend school/university?"
+        },
+        {
+          "rva": "0x7b556e",
+          "role": "Resolve the percentage control in the caller",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Percent"
+        },
+        {
+          "rva": "0x7b558a",
+          "role": "Take the percentage editor body address"
+        },
+        {
+          "rva": "0x7b5591",
+          "role": "Install this destination-specific body"
+        },
+        {
+          "rva": "0x7b55a6",
+          "role": "Install the destination apply callback"
+        },
+        {
+          "rva": "0x45366",
+          "role": "Resolve Clear all percent",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clear all percent"
+        },
+        {
+          "rva": "0x4556e",
+          "role": "Resolve Confirm",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Confirm"
+        }
+      ],
+      "evidence": "The destination assignment owner exposes work, free-time and study variants and installs this specific percentage editor from its Percent control."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[package]
+name = "wrsr-gui-rust-example"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wrsr-gui = { path = ".." }
+
+[profile.release]
+panic = "abort"

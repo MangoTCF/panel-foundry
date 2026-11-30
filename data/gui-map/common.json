@@ -1,0 +1,1353 @@
+{
+  "build": "1.2.0.9",
+  "surfaces": [
+    {
+      "id": "common.panel_dispatch",
+      "title": "Native window and modal dispatcher",
+      "status": "static",
+      "owners": [
+        "0x71f8e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33bfec",
+          "role": "In-world caller of the window dispatcher"
+        },
+        {
+          "rva": "0x720344",
+          "role": "Type 0x19 comparison for delete-notifications modal"
+        },
+        {
+          "rva": "0x720350",
+          "role": "Dispatch the matching modal"
+        },
+        {
+          "rva": "0x7205ba",
+          "role": "Call the common building toolbar",
+          "symbol": "BuildBuildingToolbar"
+        },
+        {
+          "rva": "0x722df3",
+          "role": "Draw a framed panel from the nine-patch renderer",
+          "symbol": "C3D_PANEL2D::DrawFrom9Patch"
+        }
+      ],
+      "evidence": "The in-world frame calls this owner. Its panel pointer is in RBX in the modal chain and the type comparisons read [rbx+0x34]. It dispatches object, notification and modal bodies before rendering their frame decorations."
+    },
+    {
+      "id": "common.notifications",
+      "title": "Notification history and filters",
+      "status": "static",
+      "owners": [
+        "0x3a4260"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d6e6",
+          "role": "Dispatch notification history"
+        },
+        {
+          "rva": "0x3a49ec",
+          "role": "Save inbox settings",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save settings"
+        },
+        {
+          "rva": "0x3a4b27",
+          "role": "Delete-all action label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete all messages"
+        },
+        {
+          "rva": "0x3a4dc7",
+          "role": "Type column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Type"
+        },
+        {
+          "rva": "0x3a4f75",
+          "role": "Message column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notification message"
+        },
+        {
+          "rva": "0x3a50f9",
+          "role": "City or area column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "City/area"
+        },
+        {
+          "rva": "0x3a5280",
+          "role": "Date added column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Date added"
+        },
+        {
+          "rva": "0x3a570a",
+          "role": "Row-region hit test",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x3a5c99",
+          "role": "Page count",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Page %d of %d"
+        }
+      ],
+      "evidence": "The frame calls the inbox owner directly. Separate lookups and click regions cover message columns, sorting, pagination and the filter settings view."
+    },
+    {
+      "id": "common.notification_detail",
+      "title": "Individual notification and map jump",
+      "status": "static",
+      "owners": [
+        "0x4f11c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7205f5",
+          "role": "Open notification detail display"
+        },
+        {
+          "rva": "0x4f121c",
+          "role": "Notification heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Notification message"
+        },
+        {
+          "rva": "0x4f13ef",
+          "role": "History-removal hit test",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x4f1412",
+          "role": "Burn message action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Burn this message \n(remove it from history)"
+        },
+        {
+          "rva": "0x4f1584",
+          "role": "Event-location hit test",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x4f15a1",
+          "role": "Locate event action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View place of event"
+        }
+      ],
+      "evidence": "The window dispatcher has a separate leaf for opened notification content. Each action is followed by its own label inside the leaf."
+    },
+    {
+      "id": "common.notification_delete_all",
+      "title": "Delete notification history dialog",
+      "status": "static",
+      "owners": [
+        "0x834010"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720350",
+          "role": "Route type 0x19"
+        },
+        {
+          "rva": "0x83402f",
+          "role": "Dialog heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete all messages"
+        },
+        {
+          "rva": "0x8340c4",
+          "role": "Confirmation prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete all notification messages?"
+        },
+        {
+          "rva": "0x83424e",
+          "role": "First choice hit test",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x8344ef",
+          "role": "Second choice hit test",
+          "symbol": "C3D_PANEL2D::Collision"
+        }
+      ],
+      "evidence": "Window type 0x19 enters a two-choice modal with dedicated heading, prompt and native hit tests."
+    },
+    {
+      "id": "common.alert_composers",
+      "title": "Traffic, utility, pollution, epidemic and market alerts",
+      "status": "static",
+      "owners": [
+        "0x4f2970",
+        "0x4ef370",
+        "0x4a9da0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x4f2d35",
+          "role": "Traffic-jam alert title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Traffic Jam"
+        },
+        {
+          "rva": "0x4f2e2d",
+          "role": "Train collision alert title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Collision, trains cannot pass."
+        },
+        {
+          "rva": "0x4f2f2d",
+          "role": "Electricity alert title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Electricity problem"
+        },
+        {
+          "rva": "0x4f2fad",
+          "role": "Heating alert title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Heating problem"
+        },
+        {
+          "rva": "0x4ef3ec",
+          "role": "Pollution alert title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Pollution warning"
+        },
+        {
+          "rva": "0x4a9f7a",
+          "role": "Epidemic report title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Epidemic situation report"
+        },
+        {
+          "rva": "0x4aa2f1",
+          "role": "Global market report title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Global market report"
+        }
+      ],
+      "evidence": "These native routines retrieve labels and body text for alerts. General alert type branches and dedicated pollution, epidemic and market text are separately visible.",
+      "notes": "These owners construct message content. Alert presentation belongs to the history and detail owners."
+    },
+    {
+      "id": "common.objectives",
+      "title": "Objective list and task navigation",
+      "status": "static",
+      "owners": [
+        "0x3a6370"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d706",
+          "role": "Dispatch the objectives view"
+        },
+        {
+          "rva": "0x3a6bba",
+          "role": "First list control hit test",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x3a6cf1",
+          "role": "Second list control hit test",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x3a70b1",
+          "role": "Empty state",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No active objectives\r\n"
+        }
+      ],
+      "evidence": "The frame dispatches objectives separately from the notification history. Row hit tests and the no-objectives message are within this owner."
+    },
+    {
+      "id": "common.tutorial_completion",
+      "title": "Tutorial guide and completion modal",
+      "status": "static",
+      "owners": [
+        "0x64d3b0",
+        "0x83b080"
+      ],
+      "anchors": [
+        {
+          "rva": "0x64eebd",
+          "role": "Final tutorial guide text",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "That's all for this tutorial!"
+        },
+        {
+          "rva": "0x720372",
+          "role": "Dispatch the completion modal"
+        },
+        {
+          "rva": "0x83b2b6",
+          "role": "Completion-modal hit test",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x83b592",
+          "role": "Tutorial-completed label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tutorial completed"
+        }
+      ],
+      "evidence": "Guide text and the completion panel use separate owners. The modal dispatcher selects type 0x1b."
+    },
+    {
+      "id": "common.campaign_rewards",
+      "title": "Campaign completion, reward and emergency financial advice",
+      "status": "static",
+      "owners": [
+        "0x8458e0",
+        "0x845f00",
+        "0x844520"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720579",
+          "role": "Dispatch the reward view"
+        },
+        {
+          "rva": "0x84651f",
+          "role": "Reward label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Reward"
+        },
+        {
+          "rva": "0x720587",
+          "role": "Dispatch campaign completion"
+        },
+        {
+          "rva": "0x845965",
+          "role": "Campaign completed text",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Campaign completed."
+        },
+        {
+          "rva": "0x720598",
+          "role": "Dispatch financial advice"
+        },
+        {
+          "rva": "0x84475b",
+          "role": "Low funds and borrowing advice",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "It seems we are running out of money. You can borrow rubles or dollars in the \"Economy\" section on the left panel. There, you will find the \"Loans\" tab where you can set up loans. However, it's important to be smart and invest the money wisely, as there are interest rates, and we could easily fall into a debt spiral."
+        }
+      ],
+      "evidence": "Three adjacent window routes call separate bodies with campaign completion, reward amounts/currency and the low-funds advisory."
+    },
+    {
+      "id": "common.screenshot_timelapse",
+      "title": "Screenshot and time-lapse controls",
+      "status": "static",
+      "owners": [
+        "0x3a35b0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d6c6",
+          "role": "Dispatch screenshot/time-lapse controls"
+        },
+        {
+          "rva": "0x3a384a",
+          "role": "Screenshot hit region",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x3a3880",
+          "role": "Screenshot tooltip",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Take screenshot"
+        },
+        {
+          "rva": "0x3a38b7",
+          "role": "Capture time-lapse camera position",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Set current camera position as time-lapse camera position"
+        },
+        {
+          "rva": "0x3a3c6b",
+          "role": "Image prefix",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Image prefix"
+        },
+        {
+          "rva": "0x3a3fa2",
+          "role": "Enable time-lapse",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Enable time-lapse"
+        },
+        {
+          "rva": "0x3a4067",
+          "role": "Interval in seconds",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Frequency (seconds)\r\n"
+        }
+      ],
+      "evidence": "The in-world tools frame calls a separate control group with screenshot action, time-lapse position, filename prefix and interval."
+    },
+    {
+      "id": "common.stock_actions",
+      "title": "Stock action registration and interaction bounds",
+      "status": "static",
+      "owners": [
+        "0x5f6760"
+      ],
+      "anchors": [
+        {
+          "rva": "0x5f678c",
+          "role": "Read panel clipping offset",
+          "symbol": "C3D_PANEL2D::GetClipHeightOffsetRealWithZoom"
+        },
+        {
+          "rva": "0x94a7e",
+          "role": "Bottom HUD stock action registration",
+          "symbol": "RegisterStockAction",
+          "label": "function_f1"
+        },
+        {
+          "rva": "0x73481d",
+          "role": "Register normal move-out action",
+          "symbol": "RegisterStockAction",
+          "label": "building_moveworkers_normal"
+        },
+        {
+          "rva": "0x734b1c",
+          "role": "Register university move-out action",
+          "symbol": "RegisterStockAction",
+          "label": "building_moveworkers_prof"
+        }
+      ],
+      "evidence": "Shared helper reached from construction, map tools, tutorial controls and building buttons. It reads the native panel clip offset and registers stock identifiers with their interaction bounds."
+    },
+    {
+      "id": "common.native_root",
+      "title": "Native main-menu layout",
+      "status": "runtime",
+      "owners": [
+        "0x2a6be0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27cb17",
+          "role": "Main-menu frame dispatch",
+          "symbol": "BuildMainMenu"
+        },
+        {
+          "rva": "0x2a6bf9",
+          "role": "Root menu title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": ":: main menu ::"
+        },
+        {
+          "rva": "0x2a6d03",
+          "role": "Campaign row",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Campaign"
+        },
+        {
+          "rva": "0x2a6dbb",
+          "role": "Custom game row",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Custom game"
+        },
+        {
+          "rva": "0x2a6e79",
+          "role": "Load game row",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load game"
+        },
+        {
+          "rva": "0x2a6ff0",
+          "role": "Workshop row",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Workshop"
+        },
+        {
+          "rva": "0x2a7080",
+          "role": "Settings row",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Settings"
+        },
+        {
+          "rva": "0x2a71a6",
+          "role": "Quit row",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Quit"
+        },
+        {
+          "rva": "0x2a7203",
+          "role": "Advance menu row count"
+        }
+      ],
+      "evidence": "Previously tested main-menu owner. Stock routes populate rows with native labels. The installed library already uses this row buffer for verified extension entries and pages."
+    },
+    {
+      "id": "common.stock_building_toolbar",
+      "title": "Building toolbar slots and overflow",
+      "status": "runtime",
+      "owners": [
+        "0x72ede0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x73477c",
+          "role": "Enter stock relocation slot accounting"
+        },
+        {
+          "rva": "0x734796",
+          "role": "Visible/overflow slot layout"
+        },
+        {
+          "rva": "0x7347b9",
+          "role": "Resolve the normal move-out texture"
+        },
+        {
+          "rva": "0x73481d",
+          "role": "Register the normal stock move-out action",
+          "symbol": "RegisterStockAction",
+          "label": "building_moveworkers_normal"
+        },
+        {
+          "rva": "0x7348ba",
+          "role": "Native collision test",
+          "symbol": "C3D_PANEL2D::Collision"
+        },
+        {
+          "rva": "0x734958",
+          "role": "Resolve the stock tool on activation"
+        },
+        {
+          "rva": "0x734b1c",
+          "role": "Register the education-filtered stock move-out action",
+          "symbol": "RegisterStockAction",
+          "label": "building_moveworkers_prof"
+        },
+        {
+          "rva": "0x738693",
+          "role": "Branch into the overflow control"
+        }
+      ],
+      "evidence": "Previously validated composition owner. Stock count and overflow decisions are in the native slot code, ahead of texture, tooltip and click handling."
+    },
+    {
+      "id": "common.inworld_save_dialogs",
+      "title": "In-world load, overwrite, Save As and delete confirmations",
+      "status": "static",
+      "owners": [
+        "0x8401e0",
+        "0x840800",
+        "0x840ce0",
+        "0x84c010",
+        "0x84cfd0",
+        "0x8412e0",
+        "0x849290"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720469",
+          "role": "Dispatch overwrite-original modal"
+        },
+        {
+          "rva": "0x8402a9",
+          "role": "Overwrite-original prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really save and overwrite \r\noriginal game save?"
+        },
+        {
+          "rva": "0x72047a",
+          "role": "Dispatch newer save-format warning"
+        },
+        {
+          "rva": "0x84081f",
+          "role": "Newer save-version heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save version increased!"
+        },
+        {
+          "rva": "0x72048b",
+          "role": "Dispatch second overwrite-original modal"
+        },
+        {
+          "rva": "0x840d94",
+          "role": "Second overwrite-original prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really save and overwrite \r\noriginal game save?"
+        },
+        {
+          "rva": "0x72049c",
+          "role": "Dispatch load confirmation"
+        },
+        {
+          "rva": "0x84c02c",
+          "role": "Load selected game title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load selected game"
+        },
+        {
+          "rva": "0x7204be",
+          "role": "Dispatch delete confirmation"
+        },
+        {
+          "rva": "0x84d0a1",
+          "role": "Delete save prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really delete this save?"
+        },
+        {
+          "rva": "0x7204cf",
+          "role": "Dispatch Save As"
+        },
+        {
+          "rva": "0x8413b9",
+          "role": "New name prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Type new save name:"
+        },
+        {
+          "rva": "0x720546",
+          "role": "Dispatch load/save selector"
+        },
+        {
+          "rva": "0x8496bd",
+          "role": "Selector title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": ":: load saved games ::"
+        }
+      ],
+      "evidence": "The panel router uses distinct modal types for each save/load operation. The save picker has its own body and is reused before these confirmations."
+    },
+    {
+      "id": "common.workshop_save_prompt",
+      "title": "Missing Workshop content during save load",
+      "status": "static",
+      "owners": [
+        "0x84c740"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7204ad",
+          "role": "Dispatch missing Workshop dialog"
+        },
+        {
+          "rva": "0x84c75c",
+          "role": "Dialog title",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Missing workshop item(s)"
+        },
+        {
+          "rva": "0x84c9a2",
+          "role": "Offer to subscribe to missing items",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Try and subscribe to missing items?"
+        }
+      ],
+      "evidence": "This in-world save path uses a separate confirmation body for missing Workshop items and its resubscribe action."
+    },
+    {
+      "id": "common.quit_and_settings",
+      "title": "Quit and apply-settings confirmations",
+      "status": "static",
+      "owners": [
+        "0x83ec60",
+        "0x83e270",
+        "0x83f130"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7203e9",
+          "role": "Dispatch quit-to-menu modal"
+        },
+        {
+          "rva": "0x83ed0c",
+          "role": "Quit-to-menu prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really quit to menu?"
+        },
+        {
+          "rva": "0x7203fa",
+          "role": "Dispatch quit-to-desktop modal"
+        },
+        {
+          "rva": "0x83e31c",
+          "role": "Quit-to-desktop prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really quit to Windows?"
+        },
+        {
+          "rva": "0x72041f",
+          "role": "Dispatch Change settings with variant 0"
+        },
+        {
+          "rva": "0x720436",
+          "role": "Dispatch Change settings with variant 1"
+        },
+        {
+          "rva": "0x83f151",
+          "role": "Change settings heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Change settings?"
+        }
+      ],
+      "evidence": "Quit-to-menu and quit-to-desktop are separate modal bodies. Two panel type values route to one settings confirmation with the third argument selecting the variant."
+    },
+    {
+      "id": "common.manage_scripts",
+      "title": "Start scenario/script and stop scripts confirmations",
+      "status": "static",
+      "owners": [
+        "0x83bd90",
+        "0x83c410",
+        "0x83c910"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720383",
+          "role": "Dispatch start confirmation"
+        },
+        {
+          "rva": "0x83bde0",
+          "role": "Start scenario prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really start this scenario?"
+        },
+        {
+          "rva": "0x83be07",
+          "role": "Start script prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really start this script?"
+        },
+        {
+          "rva": "0x720394",
+          "role": "Dispatch stop-one confirmation"
+        },
+        {
+          "rva": "0x83c456",
+          "role": "Stop this script prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Stop this script?"
+        },
+        {
+          "rva": "0x7203a5",
+          "role": "Dispatch stop-all confirmation"
+        },
+        {
+          "rva": "0x83c9bc",
+          "role": "Stop all scripts prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really stop all scripts?"
+        }
+      ],
+      "evidence": "The window dispatcher selects separate bodies for starting, stopping one and stopping all. The start body selects scenario or script wording."
+    },
+    {
+      "id": "common.world_confirmations",
+      "title": "Price reset, tree generation and border fallback confirmations",
+      "status": "static",
+      "owners": [
+        "0x83cdb0",
+        "0x83dd10",
+        "0x83f740",
+        "0x83e730"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72030c",
+          "role": "Dispatch price reduction"
+        },
+        {
+          "rva": "0x83cdcf",
+          "role": "Price reduction prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Do you want to cut all prices by 100?"
+        },
+        {
+          "rva": "0x72032e",
+          "role": "Dispatch fill with trees"
+        },
+        {
+          "rva": "0x83dd2f",
+          "role": "Fill map with trees prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Fill map with trees?"
+        },
+        {
+          "rva": "0x720447",
+          "role": "Dispatch delete trees"
+        },
+        {
+          "rva": "0x83f7f2",
+          "role": "Remove all trees prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Do you want to remove all trees?"
+        },
+        {
+          "rva": "0x72040b",
+          "role": "Dispatch saving with invalid borders"
+        },
+        {
+          "rva": "0x83e7e4",
+          "role": "Offer default borders",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current borders cannot be saved.\r\nSave with default borders?"
+        }
+      ],
+      "evidence": "Editor and world changes use the central modal routes. The leaf headings identify separate alternate-price, fill-map, remove-tree and invalid-border paths."
+    },
+    {
+      "id": "common.object_confirmations",
+      "title": "Building and vehicle management confirmations",
+      "status": "static",
+      "owners": [
+        "0x833340",
+        "0x83d240",
+        "0x83fbe0",
+        "0x841d60",
+        "0x847a20",
+        "0x848010",
+        "0x848ac0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x72033f",
+          "role": "Dispatch sell-all-vehicles"
+        },
+        {
+          "rva": "0x8333ab",
+          "role": "Sell all vehicles prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sell all vehicles?"
+        },
+        {
+          "rva": "0x7203d8",
+          "role": "Dispatch demolition confirmation"
+        },
+        {
+          "rva": "0x83d40d",
+          "role": "Demolition pollution message",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Demolition will cause pollution"
+        },
+        {
+          "rva": "0x720458",
+          "role": "Dispatch building type change"
+        },
+        {
+          "rva": "0x83fc91",
+          "role": "Building type reset prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Change building type?\r\n(all settings will reset)"
+        },
+        {
+          "rva": "0x7204e0",
+          "role": "Dispatch rename-object dialog"
+        },
+        {
+          "rva": "0x841e37",
+          "role": "Rename object label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Rename object"
+        },
+        {
+          "rva": "0x7204f1",
+          "role": "Dispatch caption change"
+        },
+        {
+          "rva": "0x847a77",
+          "role": "Change building caption label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Change building caption"
+        },
+        {
+          "rva": "0x720513",
+          "role": "Dispatch discard-changes confirmation"
+        },
+        {
+          "rva": "0x84819f",
+          "role": "Discard changes prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Close window without accept changes?"
+        },
+        {
+          "rva": "0x720524",
+          "role": "Dispatch storage purge confirmation"
+        },
+        {
+          "rva": "0x848bbc",
+          "role": "Empty storage prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Are you sure you want to\r\nempty whole storage?"
+        }
+      ],
+      "evidence": "The panel router selects dedicated leaves for fleet sale, demolition, renaming, changed building type and storage purge."
+    },
+    {
+      "id": "common.unnamed_modal_routes",
+      "title": "Additional subtype routes with generic window labels",
+      "status": "inferred",
+      "owners": [
+        "0x832510",
+        "0x832a80",
+        "0x832c00",
+        "0x83b620",
+        "0x843b50",
+        "0x8451a0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x7202ed",
+          "role": "Dispatch first early modal renderer"
+        },
+        {
+          "rva": "0x7202fb",
+          "role": "Dispatch alternate early modal renderer"
+        },
+        {
+          "rva": "0x72031d",
+          "role": "Dispatch type 0x02"
+        },
+        {
+          "rva": "0x720361",
+          "role": "Dispatch type 0x1a"
+        },
+        {
+          "rva": "0x720557",
+          "role": "Dispatch late modal renderer"
+        },
+        {
+          "rva": "0x720568",
+          "role": "Dispatch adjacent modal renderer"
+        }
+      ],
+      "evidence": "The modal switch reaches these distinct native GUI routines. They have paint/collision calls, but their strings or data are supplied from state.",
+      "notes": "The dispatch and target addresses are exact. User-facing purpose needs a separate runtime or state trace."
+    },
+    {
+      "id": "common.windows_platform_dialogs",
+      "title": "Platform file chooser and startup message boxes",
+      "status": "static",
+      "owners": [
+        "0xe4b00",
+        "0x2483a0",
+        "0x283580",
+        "0x283770",
+        "0x11b570"
+      ],
+      "anchors": [
+        {
+          "rva": "0xe4b7b",
+          "role": "Wide-character native file chooser"
+        },
+        {
+          "rva": "0x2484c0",
+          "role": "ANSI native file chooser"
+        },
+        {
+          "rva": "0x28363b",
+          "role": "Workshop edit file chooser path"
+        },
+        {
+          "rva": "0x283828",
+          "role": "Second Workshop native file chooser path"
+        },
+        {
+          "rva": "0x11b5b8",
+          "role": "Call USER32 MessageBoxW"
+        },
+        {
+          "rva": "0x11b5eb",
+          "role": "Alternate USER32 MessageBoxW call"
+        }
+      ],
+      "evidence": "Import xrefs reach COMDLG32 GetOpenFileNameW/GetOpenFileNameA and USER32 MessageBoxW. These paths use system dialogs directly.",
+      "notes": "The call sites are outside the C3D primitive index. Their addresses and instructions are still validated."
+    },
+    {
+      "id": "common.tooltip_escape",
+      "title": "Tool cancellation hint and window-drag help",
+      "status": "static",
+      "owners": [
+        "0x3367f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x337a5a",
+          "role": "Window drag tooltip",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Hold and move to change window position"
+        },
+        {
+          "rva": "0x338c81",
+          "role": "End follow camera label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cancel follow camera"
+        },
+        {
+          "rva": "0x34ae2d",
+          "role": "Escape cancels the active tool hint",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Press Escape to cancel current tool."
+        }
+      ],
+      "evidence": "The game frame contains distinct localization lookups for moving windows, ending follow-camera mode and Escape cancellation of the current tool."
+    },
+    {
+      "id": "common.texture_world",
+      "title": "In-world GUI texture and control-image loader",
+      "status": "static",
+      "owners": [
+        "0x2b1dd0",
+        "0x2bc4d0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x2afd32",
+          "role": "World initialization calls GUI texture loader",
+          "symbol": "LoadGuiTextures"
+        },
+        {
+          "rva": "0x2b1e6f",
+          "role": "Resource icon path template"
+        },
+        {
+          "rva": "0x2b1fd8",
+          "role": "Main tab icon path template"
+        },
+        {
+          "rva": "0x2bc3ab",
+          "role": "Initialize road-sign resources"
+        },
+        {
+          "rva": "0x2bc4dd",
+          "role": "Road-sign arrow asset"
+        },
+        {
+          "rva": "0x2bc51d",
+          "role": "Uncontrolled-crossroad icon path"
+        }
+      ],
+      "evidence": "World initialization calls 0x2b1dd0. Managed resource and tool textures are loaded from path templates, and a nested owner initializes road-sign and junction assets."
+    },
+    {
+      "id": "common.texture_frontend",
+      "title": "Front-end frame, DLC and logo textures",
+      "status": "static",
+      "owners": [
+        "0x27afb0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x11d463",
+          "role": "Call front-end texture setup"
+        },
+        {
+          "rva": "0x27b0f5",
+          "role": "DLC 2 icon path"
+        },
+        {
+          "rva": "0x27b162",
+          "role": "DLC 5 icon path"
+        },
+        {
+          "rva": "0x27b188",
+          "role": "Main logo asset"
+        },
+        {
+          "rva": "0x27b1e2",
+          "role": "Main menu background asset"
+        }
+      ],
+      "evidence": "Startup calls this resource loader. The code references named front-end logo, background, and DLC icons."
+    },
+    {
+      "id": "common.texture_screenmarks",
+      "title": "Editor and world connection screen marks",
+      "status": "static",
+      "owners": [
+        "0xabe60",
+        "0x4269e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x11d4da",
+          "role": "Call editor/resource initialization"
+        },
+        {
+          "rva": "0xae63b",
+          "role": "Building resource visualization icon"
+        },
+        {
+          "rva": "0xae675",
+          "role": "Small window frame asset"
+        },
+        {
+          "rva": "0xaecd4",
+          "role": "Road connection mark path"
+        },
+        {
+          "rva": "0xaed0b",
+          "role": "Pedestrian connection mark path"
+        },
+        {
+          "rva": "0xaed42",
+          "role": "Rail connection mark path"
+        },
+        {
+          "rva": "0x2aa803",
+          "role": "Call world connection texture setup"
+        },
+        {
+          "rva": "0x426a1b",
+          "role": "Road works mark path"
+        },
+        {
+          "rva": "0x426a5b",
+          "role": "Rail works mark path"
+        }
+      ],
+      "evidence": "These owners load render resources used by the building editor and the in-world connection overlays. Their resource paths identify several mark types."
+    },
+    {
+      "id": "common.debug_hud",
+      "title": "FPS, render timing and performance counters",
+      "status": "static",
+      "owners": [
+        "0x328510"
+      ],
+      "anchors": [
+        {
+          "rva": "0x32c16c",
+          "role": "Dispatch profiling overlay during game update"
+        },
+        {
+          "rva": "0x3298ae",
+          "role": "Custom timer format string"
+        },
+        {
+          "rva": "0x329a96",
+          "role": "FPS format string"
+        },
+        {
+          "rva": "0x329ad5",
+          "role": "Frame timing heading"
+        },
+        {
+          "rva": "0x329c35",
+          "role": "Render timing heading"
+        },
+        {
+          "rva": "0x329cd3",
+          "role": "Game refresh heading"
+        },
+        {
+          "rva": "0x329d71",
+          "role": "Synchronized timing heading"
+        }
+      ],
+      "evidence": "The game update caller reaches a routine that polls debug keys and queues mostly right-aligned performance text. Its embedded formatting strings distinguish frame, renderer and synchronized timing."
+    },
+    {
+      "id": "common.camera_capture_input",
+      "title": "Camera, controller and screenshot input handling",
+      "status": "static",
+      "owners": [
+        "0x3f7670"
+      ],
+      "anchors": [
+        {
+          "rva": "0x11d8e6",
+          "role": "Frame dispatch to camera and capture input"
+        },
+        {
+          "rva": "0x3f77d1",
+          "role": "Time-lapse configuration lookup"
+        },
+        {
+          "rva": "0x3f783a",
+          "role": "Capture frequency configuration lookup"
+        },
+        {
+          "rva": "0x3f78f8",
+          "role": "Saved time-lapse camera X key"
+        },
+        {
+          "rva": "0x3f7ba8",
+          "role": "Free camera rotation sensitivity key"
+        },
+        {
+          "rva": "0x3f7c02",
+          "role": "Free camera movement sensitivity key"
+        },
+        {
+          "rva": "0x3f7c49",
+          "role": "Zoom sensitivity key"
+        },
+        {
+          "rva": "0x3f7c7c",
+          "role": "Scroll sensitivity key"
+        }
+      ],
+      "evidence": "This per-frame input owner consumes configured screenshot/time-lapse camera data and camera sensitivity keys. It also calls native keyboard, pointer and controller primitives."
+    },
+    {
+      "id": "common.map_editor_tool_input",
+      "title": "Terrain, resources and infrastructure tool-mode routing",
+      "status": "static",
+      "owners": [
+        "0x30dd10"
+      ],
+      "anchors": [
+        {
+          "rva": "0x11d9c9",
+          "role": "Frame dispatch of tool-mode input"
+        },
+        {
+          "rva": "0x30e180",
+          "role": "Water placement mode"
+        },
+        {
+          "rva": "0x30e197",
+          "role": "Raise terrain mode"
+        },
+        {
+          "rva": "0x30e1f3",
+          "role": "Terrain from center mode"
+        },
+        {
+          "rva": "0x30e27d",
+          "role": "Paint coal mode"
+        },
+        {
+          "rva": "0x30e2ab",
+          "role": "Paint iron mode"
+        },
+        {
+          "rva": "0x31012e",
+          "role": "Wooden rail mode"
+        }
+      ],
+      "evidence": "This frame owner examines named tool modes and processes actions via the engine input primitives. Its terrain brush, paint and rail mode strings precede the corresponding input routes."
+    },
+    {
+      "id": "common.tutorial_rail_routes",
+      "title": "Rail and metro tutorial instruction branches",
+      "status": "static",
+      "owners": [
+        "0x674f30",
+        "0x661860"
+      ],
+      "anchors": [
+        {
+          "rva": "0x64f091",
+          "role": "Dispatch rail and signal tutorial routine"
+        },
+        {
+          "rva": "0x67505a",
+          "role": "Concrete rail tool ID"
+        },
+        {
+          "rva": "0x675391",
+          "role": "Signal tool ID"
+        },
+        {
+          "rva": "0x675e2c",
+          "role": "Chain signal tool ID"
+        },
+        {
+          "rva": "0x64f128",
+          "role": "Dispatch metro tutorial routine"
+        },
+        {
+          "rva": "0x6619a0",
+          "role": "Metro end station descriptor ID"
+        }
+      ],
+      "evidence": "The tutorial frame owner calls distinct branches that use rail construction, signal, chain signal, or metro station tool IDs alongside localized tutorial lookups."
+    },
+    {
+      "id": "common.popup_body",
+      "title": "Shared small-popup body override",
+      "status": "runtime",
+      "owners": [
+        "0x3ef90",
+        "0x3e0f0",
+        "0x3eb80"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33dcab",
+          "role": "Enter the native popup controller from the frame"
+        },
+        {
+          "rva": "0x3ef9e",
+          "role": "Load the installed popup body callback"
+        },
+        {
+          "rva": "0x3efad",
+          "role": "Invoke the installed body"
+        },
+        {
+          "rva": "0x3efb1",
+          "role": "Invoke the default native body when the callback is empty"
+        },
+        {
+          "rva": "0x3efb6",
+          "role": "Read native acceptance state after the body"
+        },
+        {
+          "rva": "0x3ebcb",
+          "role": "Invoke the separate apply callback"
+        }
+      ],
+      "evidence": "The native controller reads the body at object +0x80. The isolated probe verified both the family registration and the default-body-specific wrapper. The stock popup remained interactive and closed through its native Cancel control.",
+      "notes": "Examples of installed callbacks and stores belong to the object map. The body hook keeps the native popup shell and apply flow."
+    },
+    {
+      "id": "common.relocation_world",
+      "title": "Resident relocation world target and outline",
+      "status": "runtime",
+      "owners": [
+        "0x2d55c0",
+        "0x42fc30"
+      ],
+      "anchors": [
+        {
+          "rva": "0x332f84",
+          "role": "Dispatch stock and incoming relocation tool names to the world target handler"
+        },
+        {
+          "rva": "0x2d55ff",
+          "role": "Require the source or destination panel to be foremost"
+        },
+        {
+          "rva": "0x2d56d7",
+          "role": "Start the native world-picking code"
+        },
+        {
+          "rva": "0x2d57f0",
+          "role": "Look up the building from the projected point when hit IDs are absent"
+        },
+        {
+          "rva": "0x2d5945",
+          "role": "Paint a rejected world target with the native red outline"
+        },
+        {
+          "rva": "0x2d5b43",
+          "role": "Enqueue the native green outline for an eligible world target"
+        },
+        {
+          "rva": "0x2d5b48",
+          "role": "Read the engine mouse button without clearing it"
+        },
+        {
+          "rva": "0x2d5c99",
+          "role": "Enter native household move helper"
+        }
+      ],
+      "evidence": "The native mode-name dispatch reaches a shared world handler. The variant-specific rules and vacancy check precede the common building outline and household movement. Isolated 1.2.0.9 tests verified native green outlines and occupant moves for both original stock modes and the incoming modification."
+    }
+  ]
+}

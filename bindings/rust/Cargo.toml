@@ -1,0 +1,10 @@
+[package]
+name = "wrsr-gui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Native GUI ABI for TesmioLoader mods for Workers & Resources: Soviet Republic"
+license = "GPL-3.0-only"
+
+[lib]
+name = "wrsr_gui"

@@ -1,0 +1,19 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+    GetProcessHeap
+    HeapAlloc
+    HeapFree
+    GetCurrentProcess
+    FlushInstructionCache
+    VirtualProtect
+    GetModuleHandleExA
+    GetModuleFileNameA
+    GetFileAttributesA
+    WritePrivateProfileStringA
+    GetPrivateProfileStringA
+    GetPrivateProfileIntA
+    GetTickCount64
+    CreateFileA
+    GetFileSizeEx
+    ReadFile
+    CloseHandle

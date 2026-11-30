@@ -1,0 +1,12 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+    GetModuleHandleW
+    GetModuleFileNameW
+    MultiByteToWideChar
+    CreateFileW
+    GetFileSizeEx
+    ReadFile
+    CloseHandle
+    GetProcessHeap
+    HeapAlloc
+    HeapFree

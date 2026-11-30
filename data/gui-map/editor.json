@@ -1,0 +1,3634 @@
+{
+  "build": "1.2.0.9",
+  "surfaces": [
+    {
+      "id": "editor.frontend_dispatch",
+      "title": "Front-end screen dispatch",
+      "status": "static",
+      "owners": [
+        "0x11d520",
+        "0x27c490"
+      ],
+      "anchors": [
+        {
+          "rva": "0x11db7a",
+          "role": "Frame calls front-end renderer"
+        },
+        {
+          "rva": "0x27ca1c",
+          "role": "Read active screen selector at game+0x5074"
+        },
+        {
+          "rva": "0x27cb17",
+          "role": "Selector 1 dispatches the root menu"
+        },
+        {
+          "rva": "0x27ca2a",
+          "role": "Selector 2 dispatches the saved-games and terrain browser"
+        },
+        {
+          "rva": "0x27cadb",
+          "role": "Selector 3 dispatches new-game settings"
+        },
+        {
+          "rva": "0x27ca3c",
+          "role": "Selector 6 dispatches settings categories"
+        },
+        {
+          "rva": "0x27ca4e",
+          "role": "Selector 0x13 dispatches tutorial categories"
+        },
+        {
+          "rva": "0x27cb26",
+          "role": "Selector 0x14 dispatches Workshop categories"
+        },
+        {
+          "rva": "0x27cb35",
+          "role": "Selector 0x15 dispatches Workshop lists"
+        },
+        {
+          "rva": "0x27cb44",
+          "role": "Selector 0x16 dispatches Workshop item editor"
+        },
+        {
+          "rva": "0x27caf9",
+          "role": "Selector 0x62 dispatches campaigns"
+        },
+        {
+          "rva": "0x27caea",
+          "role": "Selector 0x63 dispatches custom-game map picker"
+        }
+      ],
+      "evidence": "Direct call edges and preceding selector comparisons in the front-end dispatcher. The incoming frame edge is a separate call in the outer game loop."
+    },
+    {
+      "id": "editor.custom_map_picker",
+      "title": "Custom-game map picker",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x29e4e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27caea",
+          "role": "Dispatch custom-game picker"
+        },
+        {
+          "rva": "0x29e6c8",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Custom game"
+        },
+        {
+          "rva": "0x29eddf",
+          "role": "Terrain editor row",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain editor"
+        },
+        {
+          "rva": "0x29f956",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Previous page"
+        },
+        {
+          "rva": "0x29fb60",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Next page"
+        },
+        {
+          "rva": "0x29ff64",
+          "role": "Map selection action label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Select map"
+        },
+        {
+          "rva": "0x29fffb",
+          "role": "DLC gate message",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "DLC content is required"
+        }
+      ],
+      "evidence": "Custom-game title, selectable map data, pagination, terrain editor and DLC branches share the picker.",
+      "notes": "Map entries come from the populated terrain list. Their title lookups live in a separate builder."
+    },
+    {
+      "id": "editor.map_list",
+      "title": "Built-in and DLC map list construction",
+      "status": "static",
+      "owners": [
+        "0x2a6be0",
+        "0x294480",
+        "0x290a20"
+      ],
+      "anchors": [
+        {
+          "rva": "0x2a6e0e",
+          "role": "Build map records when activating Custom game"
+        },
+        {
+          "rva": "0x295c97",
+          "role": "Rebuild the map records from setup"
+        },
+        {
+          "rva": "0x290c23",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Flatland with hills"
+        },
+        {
+          "rva": "0x290e75",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Slovakia"
+        },
+        {
+          "rva": "0x290f3b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Random map"
+        },
+        {
+          "rva": "0x29131b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Asian map"
+        },
+        {
+          "rva": "0x2913c0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Arabic map"
+        },
+        {
+          "rva": "0x29145e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Siberian map"
+        },
+        {
+          "rva": "0x2914f1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Austria"
+        },
+        {
+          "rva": "0x291531",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Czech Republic"
+        },
+        {
+          "rva": "0x291760",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Yugoslavia"
+        },
+        {
+          "rva": "0x291bd0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Baikonur"
+        }
+      ],
+      "evidence": "Root-menu activation reaches the map builder. The builder looks up bundled map names for default, biome and region variants, including empty variants."
+    },
+    {
+      "id": "editor.new_game_setup",
+      "title": "New-game simulation settings",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x294480"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27cadb",
+          "role": "Dispatch new-game setup"
+        },
+        {
+          "rva": "0x295f0c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Population"
+        },
+        {
+          "rva": "0x296367",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Overall difficulty"
+        },
+        {
+          "rva": "0x2967c6",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Money amount"
+        },
+        {
+          "rva": "0x296ca9",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Realistic mode"
+        },
+        {
+          "rva": "0x2977c2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Energy management"
+        },
+        {
+          "rva": "0x297cdb",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Water management"
+        },
+        {
+          "rva": "0x2981b8",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Waste management"
+        },
+        {
+          "rva": "0x298729",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Maintenance"
+        },
+        {
+          "rva": "0x298c38",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Seasons (summer/winter)"
+        },
+        {
+          "rva": "0x299125",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building fires"
+        },
+        {
+          "rva": "0x299646",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Global events"
+        },
+        {
+          "rva": "0x299b8b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Pollution"
+        },
+        {
+          "rva": "0x29a182",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Education simulation"
+        },
+        {
+          "rva": "0x29a6ad",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Crime & justice"
+        },
+        {
+          "rva": "0x29aba3",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Traffic simulation"
+        },
+        {
+          "rva": "0x29b093",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Research"
+        },
+        {
+          "rva": "0x29b598",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Day/night cycle"
+        },
+        {
+          "rva": "0x29ba82",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Vehicle availability"
+        },
+        {
+          "rva": "0x29bfad",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Year of start"
+        },
+        {
+          "rva": "0x29cd4a",
+          "role": "Start action label",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Start a new game"
+        },
+        {
+          "rva": "0x29d2ff",
+          "role": "Missing Workshop items modal",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Missing workshop item(s)"
+        }
+      ],
+      "evidence": "One stateful setup owner renders stock toggles, map eligibility and simulation settings, with an explicit new-game action label."
+    },
+    {
+      "id": "editor.random_map_setup",
+      "title": "Random-map landscape settings",
+      "status": "static",
+      "owners": [
+        "0x294480",
+        "0x114b40"
+      ],
+      "anchors": [
+        {
+          "rva": "0x2946c8",
+          "role": "Random-map page heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": ":: Random map settings ::"
+        },
+        {
+          "rva": "0x29491b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Amount of lakes"
+        },
+        {
+          "rva": "0x2949d9",
+          "role": "Draw and interact with lakes slider helper"
+        },
+        {
+          "rva": "0x294b15",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Amount of hills"
+        },
+        {
+          "rva": "0x294bc1",
+          "role": "Draw and interact with hills slider helper"
+        },
+        {
+          "rva": "0x294cf4",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain height"
+        },
+        {
+          "rva": "0x294da0",
+          "role": "Draw and interact with height slider helper"
+        },
+        {
+          "rva": "0x294e6a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tree density"
+        },
+        {
+          "rva": "0x294fd7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Forest amount"
+        },
+        {
+          "rva": "0x29514a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Rivers"
+        },
+        {
+          "rva": "0x2952b4",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Initial buildings"
+        },
+        {
+          "rva": "0x295660",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Amount of towns"
+        }
+      ],
+      "evidence": "Immediate title and control IDs bind the random-map form within the new-game owner. The paired direct calls target the same slider routine repeatedly."
+    },
+    {
+      "id": "editor.frontend_load",
+      "title": "Front-end saved games and terrain browser",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x2a1910"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27ca2a",
+          "role": "Dispatch browser"
+        },
+        {
+          "rva": "0x2a1b35",
+          "role": "Heading in terrain mode",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load saved terrain"
+        },
+        {
+          "rva": "0x2a1c3f",
+          "role": "Name column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Name"
+        },
+        {
+          "rva": "0x2a1c8e",
+          "role": "Game date column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Game date"
+        },
+        {
+          "rva": "0x2a1cce",
+          "role": "Folder column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Folder"
+        },
+        {
+          "rva": "0x2a1d0e",
+          "role": "Last saved column",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Last saved"
+        },
+        {
+          "rva": "0x2a3dc0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Previous page"
+        },
+        {
+          "rva": "0x2a3f85",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Next page"
+        },
+        {
+          "rva": "0x2a41ce",
+          "role": "Delete selected save action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete selected game"
+        },
+        {
+          "rva": "0x2a43cf",
+          "role": "Load selected save action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load selected game"
+        },
+        {
+          "rva": "0x2a60f1",
+          "role": "Delete confirmation body",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really delete this save?"
+        },
+        {
+          "rva": "0x2a6298",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Confirm"
+        }
+      ],
+      "evidence": "The front-end dispatcher reaches this native paginated list, with distinct terrain-load, normal-load and delete paths.",
+      "notes": "The in-world load/save dialog is a separate owner."
+    },
+    {
+      "id": "editor.terrain_presets",
+      "title": "Terrain editor map-start presets",
+      "status": "static",
+      "owners": [
+        "0x27fe70",
+        "0x2a1910"
+      ],
+      "anchors": [
+        {
+          "rva": "0x2804c5",
+          "role": "Terrain editor menu entry",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain editor"
+        },
+        {
+          "rva": "0x280573",
+          "role": "Prepare terrain-browser contents from menu activation"
+        },
+        {
+          "rva": "0x28057d",
+          "role": "Set terrain browser mode at game+0x5078"
+        },
+        {
+          "rva": "0x280587",
+          "role": "Set browser screen selector 2 at game+0x5074"
+        },
+        {
+          "rva": "0x2a31fe",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new default map"
+        },
+        {
+          "rva": "0x2a3434",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new desert map"
+        },
+        {
+          "rva": "0x2a365e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new jungle map"
+        },
+        {
+          "rva": "0x2a3888",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new Siberian map"
+        },
+        {
+          "rva": "0x2a3ad4",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new Baikonur map"
+        }
+      ],
+      "evidence": "Disassembly connects the Workshop menu's Terrain editor activation to browser mode 1, then the browser's default/desert/jungle/Siberian/Baikonur controls."
+    },
+    {
+      "id": "editor.load_compatibility",
+      "title": "Save compatibility and missing content dialogs",
+      "status": "static",
+      "owners": [
+        "0x2a1910",
+        "0x294480",
+        "0x84c740"
+      ],
+      "anchors": [
+        {
+          "rva": "0x2a2264",
+          "role": "Corrupt save message",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "This save is corrupted.\r\nGame may have crashed during saving."
+        },
+        {
+          "rva": "0x2a22a3",
+          "role": "Newer file version message",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "This save or map was created with a newer version of the game\r\nand it is not possible to open it in the current (older) version."
+        },
+        {
+          "rva": "0x2a4e28",
+          "role": "Missing content heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Missing workshop item(s)"
+        },
+        {
+          "rva": "0x2a5034",
+          "role": "Subscription prompt",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Try and subscribe to missing items?"
+        },
+        {
+          "rva": "0x2a52a2",
+          "role": "Continue despite missing content",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load anyway"
+        },
+        {
+          "rva": "0x2a56a5",
+          "role": "DLC required heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "DLC content is required"
+        },
+        {
+          "rva": "0x2a59b8",
+          "role": "Open an external store URL through ShellExecuteA"
+        },
+        {
+          "rva": "0x29d511",
+          "role": "Subscription prompt from new-game setup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Try and subscribe to missing items?"
+        },
+        {
+          "rva": "0x84c9a2",
+          "role": "Subscription prompt from in-world modal",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Try and subscribe to missing items?"
+        },
+        {
+          "rva": "0x84cc18",
+          "role": "Continue despite missing content from in-world modal",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load anyway"
+        }
+      ],
+      "evidence": "The same behaviors have distinct call sites in the front-end list, new-game form and in-world dialog.",
+      "notes": "Store and subscription branches depend on Steam and entitlement state. The map covers the local prompts and app handoff."
+    },
+    {
+      "id": "editor.ingame_system",
+      "title": "In-game saving, loading and exit settings hub",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x3560c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d5a6",
+          "role": "In-game dispatch calls system panel"
+        },
+        {
+          "rva": "0x3561e7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Game saving & exit"
+        },
+        {
+          "rva": "0x35647a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save"
+        },
+        {
+          "rva": "0x3564bb",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save as"
+        },
+        {
+          "rva": "0x35654a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load game"
+        },
+        {
+          "rva": "0x356587",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Quit to menu"
+        },
+        {
+          "rva": "0x3565c7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Quit to Desktop"
+        },
+        {
+          "rva": "0x356987",
+          "role": "In-game settings header",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Settings menu"
+        },
+        {
+          "rva": "0x356a13",
+          "role": "Load audio tab comparison key"
+        },
+        {
+          "rva": "0x356a2e",
+          "role": "Load map_settings tab comparison key"
+        },
+        {
+          "rva": "0x356c64",
+          "role": "Use controls subpage key"
+        },
+        {
+          "rva": "0x356ce9",
+          "role": "Use graphic subpage key"
+        },
+        {
+          "rva": "0x356e6b",
+          "role": "Use notification_settings subpage key"
+        }
+      ],
+      "evidence": "The in-game panel has native route keys distinct from the front-end numeric selectors. The stock save and quit rows share its owner."
+    },
+    {
+      "id": "editor.ingame_save_dialogs",
+      "title": "In-game load, save, overwrite and delete dialogs",
+      "status": "static",
+      "owners": [
+        "0x71f8e0",
+        "0x849290",
+        "0x84c010",
+        "0x84cfd0",
+        "0x8401e0",
+        "0x840800",
+        "0x8412e0",
+        "0x83ec60",
+        "0x83e270"
+      ],
+      "anchors": [
+        {
+          "rva": "0x720546",
+          "role": "Window dispatcher calls in-game save browser"
+        },
+        {
+          "rva": "0x8496bd",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": ":: load saved games ::"
+        },
+        {
+          "rva": "0x84b118",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load selected game"
+        },
+        {
+          "rva": "0x84b31b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete selected game"
+        },
+        {
+          "rva": "0x84b50a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Overwrite selected save"
+        },
+        {
+          "rva": "0x84b733",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new save"
+        },
+        {
+          "rva": "0x84b9ff",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new zip save"
+        },
+        {
+          "rva": "0x84bc3f",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new zip save to cloud"
+        },
+        {
+          "rva": "0x72049c",
+          "role": "Window dispatcher calls load confirmation"
+        },
+        {
+          "rva": "0x84d0a1",
+          "role": "Delete confirmation body",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really delete this save?"
+        },
+        {
+          "rva": "0x8402a9",
+          "role": "Overwrite confirmation body",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really save and overwrite \r\noriginal game save?"
+        },
+        {
+          "rva": "0x84081f",
+          "role": "Save-version upgrade confirmation",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save version increased!"
+        },
+        {
+          "rva": "0x841327",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save as"
+        },
+        {
+          "rva": "0x8413b9",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Type new save name:"
+        },
+        {
+          "rva": "0x83ed0c",
+          "role": "Quit-to-menu confirmation",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really quit to menu?"
+        },
+        {
+          "rva": "0x83e31c",
+          "role": "Quit-to-desktop confirmation",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really quit to Windows?"
+        }
+      ],
+      "evidence": "The separately dispatched save browser exposes save formats and load/delete/overwrite actions. Each confirmation owner is identified by its localized content."
+    },
+    {
+      "id": "editor.settings_categories",
+      "title": "Front-end settings categories",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x27fa40"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27ca3c",
+          "role": "Dispatch settings categories"
+        },
+        {
+          "rva": "0x27fa63",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": ":: settings menu ::"
+        },
+        {
+          "rva": "0x27fa9c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "General settings"
+        },
+        {
+          "rva": "0x27fb6c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Warning messages"
+        },
+        {
+          "rva": "0x27fc3a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Graphics settings"
+        },
+        {
+          "rva": "0x27fd0a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Control settings"
+        },
+        {
+          "rva": "0x27fdb7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "<< Back"
+        },
+        {
+          "rva": "0x27caa8",
+          "role": "Selector 7 dispatches General settings"
+        },
+        {
+          "rva": "0x27caba",
+          "role": "Selector 0x22 dispatches Warning messages"
+        },
+        {
+          "rva": "0x27cacc",
+          "role": "Selector 9 dispatches Graphics settings"
+        },
+        {
+          "rva": "0x27ca96",
+          "role": "Selector 5 dispatches Control settings"
+        }
+      ],
+      "evidence": "All four title rows resolve independently alongside the corresponding front-end dispatch call."
+    },
+    {
+      "id": "editor.general_settings",
+      "title": "General and audio settings",
+      "status": "static",
+      "owners": [
+        "0x287e10",
+        "0x28bac0",
+        "0x3560c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x287fca",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "General settings"
+        },
+        {
+          "rva": "0x28806f",
+          "role": "Front-end calls general settings widget builder"
+        },
+        {
+          "rva": "0x357614",
+          "role": "In-game settings calls the same widget builder"
+        },
+        {
+          "rva": "0x28bad7",
+          "role": "Effects-volume setting key",
+          "label": "VOLUME_SOUND"
+        },
+        {
+          "rva": "0x28bb7c",
+          "role": "Interface-volume setting key",
+          "label": "VOLUME_SOUND_UI"
+        },
+        {
+          "rva": "0x28bbf2",
+          "role": "Music-volume setting key",
+          "label": "VOLUME_MUSIC"
+        },
+        {
+          "rva": "0x28bd1f",
+          "role": "Interface scale setting key",
+          "label": "GUI_SIZE"
+        },
+        {
+          "rva": "0x28be62",
+          "role": "Units setting key",
+          "label": "UNITS_METRIC_IMPERIAL"
+        },
+        {
+          "rva": "0x28c114",
+          "role": "Autosave interval setting key",
+          "label": "AUTOSAVE_INTERVAL"
+        },
+        {
+          "rva": "0x288a03",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save settings"
+        },
+        {
+          "rva": "0x28bc5f",
+          "role": "Configuration key reference in shared builder",
+          "label": "WINDOW_AUTOCLOSING"
+        },
+        {
+          "rva": "0x28bcd6",
+          "role": "Configuration key reference in shared builder",
+          "label": "WINDOW_OPEN_ON_LEFT"
+        },
+        {
+          "rva": "0x28bebf",
+          "role": "Configuration key reference in shared builder",
+          "label": "CONTROLLER_BIAS"
+        },
+        {
+          "rva": "0x28bf6b",
+          "role": "Configuration key reference in shared builder",
+          "label": "BOTTOM_MENU_LEVEL_2_SCALE"
+        },
+        {
+          "rva": "0x28bfcc",
+          "role": "Configuration key reference in shared builder",
+          "label": "BOTTOM_MENU_LEVEL_1_SCALE"
+        },
+        {
+          "rva": "0x28c029",
+          "role": "Configuration key reference in shared builder",
+          "label": "USE_MENU_ZOOM"
+        },
+        {
+          "rva": "0x28c076",
+          "role": "Configuration key reference in shared builder",
+          "label": "BOTTOM_MENU_ON_TOP"
+        },
+        {
+          "rva": "0x28c0c3",
+          "role": "Configuration key reference in shared builder",
+          "label": "SHOW_CONTROL_HINTS"
+        },
+        {
+          "rva": "0x28c17b",
+          "role": "Configuration key reference in shared builder",
+          "label": "AUTOSAVE_NUM"
+        },
+        {
+          "rva": "0x28c1dc",
+          "role": "Configuration key reference in shared builder",
+          "label": "AUTOSAVE_TO_ZIP"
+        },
+        {
+          "rva": "0x28c255",
+          "role": "Configuration key reference in shared builder",
+          "label": "WINDOW_PAUSE"
+        },
+        {
+          "rva": "0x28c304",
+          "role": "Configuration key reference in shared builder",
+          "label": "WINDOW_MINIMIZE"
+        },
+        {
+          "rva": "0x28c397",
+          "role": "Configuration key reference in shared builder",
+          "label": "FASTINIT_BUILDINGS"
+        },
+        {
+          "rva": "0x28c42a",
+          "role": "Configuration key reference in shared builder",
+          "label": "FASTINIT_VEHICLES"
+        },
+        {
+          "rva": "0x28c4bd",
+          "role": "Configuration key reference in shared builder",
+          "label": "TRAINS_ON_LEFT_SIDE"
+        }
+      ],
+      "evidence": "The common settings helper is reached from two native shells. Its RIP-relative string references identify the actual rows.",
+      "notes": "Additional rows cover window behavior, interface placement, train side, control hints and autosave format. The setting keys are literal data references."
+    },
+    {
+      "id": "editor.graphics_settings",
+      "title": "Graphics settings",
+      "status": "static",
+      "owners": [
+        "0x2893a0",
+        "0x28cd90",
+        "0x3560c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x28955a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Graphics settings"
+        },
+        {
+          "rva": "0x2895fa",
+          "role": "Front-end graphics panel calls common builder"
+        },
+        {
+          "rva": "0x357c7a",
+          "role": "In-game settings calls common graphics builder"
+        },
+        {
+          "rva": "0x28cdaa",
+          "role": "Draw distance setting key",
+          "label": "GRAPHIC_DRAWDISTANCE"
+        },
+        {
+          "rva": "0x28cf3a",
+          "role": "Tree detail setting key",
+          "label": "GRAPHIC_TREEDETAIL"
+        },
+        {
+          "rva": "0x28d053",
+          "role": "Terrain detail setting key",
+          "label": "GRAPHIC_TERRAINDETAIL"
+        },
+        {
+          "rva": "0x28d129",
+          "role": "Shadow detail setting key",
+          "label": "GRAPHIC_SHADOWDETAIL"
+        },
+        {
+          "rva": "0x28d1f5",
+          "role": "Depth of field setting key",
+          "label": "GRAPHIC_DOFDETAIL"
+        },
+        {
+          "rva": "0x28d264",
+          "role": "Particle detail setting key",
+          "label": "GRAPHIC_SMOOTHPARTICLES"
+        },
+        {
+          "rva": "0x28d2d3",
+          "role": "Ambient occlusion setting key",
+          "label": "GRAPHIC_SSAO"
+        },
+        {
+          "rva": "0x28d341",
+          "role": "Water setting key",
+          "label": "GRAPHIC_WATER"
+        },
+        {
+          "rva": "0x28d3b0",
+          "role": "Grass setting key",
+          "label": "GRAPHIC_GRASS"
+        },
+        {
+          "rva": "0x28d41e",
+          "role": "Citizens rendering setting key",
+          "label": "GRAPHIC_CITIZENS"
+        },
+        {
+          "rva": "0x289a1f",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save settings"
+        },
+        {
+          "rva": "0x28cff3",
+          "role": "Configuration key reference in shared builder",
+          "label": "GRAPHIC_CLOUDSDETAIL"
+        }
+      ],
+      "evidence": "Direct caller edges and RIP-relative configuration keys identify the dynamically rendered graphics rows."
+    },
+    {
+      "id": "editor.notification_preferences",
+      "title": "Warning and popup settings",
+      "status": "static",
+      "owners": [
+        "0x288b40",
+        "0x28c5a0",
+        "0x3560c0",
+        "0x3a4260"
+      ],
+      "anchors": [
+        {
+          "rva": "0x288cff",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Warning messages"
+        },
+        {
+          "rva": "0x288da6",
+          "role": "Front-end calls warning settings builder"
+        },
+        {
+          "rva": "0x359329",
+          "role": "In-game panel calls the same warning builder"
+        },
+        {
+          "rva": "0x28c5b7",
+          "role": "Traffic jam preference key",
+          "label": "WARNING_MESSAGE_TRAFFIC_JAM"
+        },
+        {
+          "rva": "0x28c64b",
+          "role": "Collision preference key",
+          "label": "WARNING_MESSAGE_TRAIN_COLLISION"
+        },
+        {
+          "rva": "0x28c94b",
+          "role": "Unemployment warning key",
+          "label": "WARNING_MESSAGE_CITIZEN_UNEMPLOYED"
+        },
+        {
+          "rva": "0x28ca23",
+          "role": "Heating warning key",
+          "label": "WARNING_MESSAGE_BUILDING_HEATING"
+        },
+        {
+          "rva": "0x28cafb",
+          "role": "Fire warning key",
+          "label": "WARNING_MESSAGE_FIRES"
+        },
+        {
+          "rva": "0x28cb6b",
+          "role": "Red popup setting key",
+          "label": "MESSAGE_POPUP_RED"
+        },
+        {
+          "rva": "0x3a49ec",
+          "role": "Notification center save settings action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save settings"
+        },
+        {
+          "rva": "0x3a4b27",
+          "role": "Notification center clear action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete all messages"
+        },
+        {
+          "rva": "0x28c6c3",
+          "role": "Configuration key reference in shared builder",
+          "label": "WARNING_MESSAGE_TRAIN_SIGNAL"
+        },
+        {
+          "rva": "0x28c72f",
+          "role": "Configuration key reference in shared builder",
+          "label": "WARNING_MESSAGE_CITIZEN_POLICY"
+        },
+        {
+          "rva": "0x28c79b",
+          "role": "Configuration key reference in shared builder",
+          "label": "WARNING_MESSAGE_CITIZEN_CRIME"
+        },
+        {
+          "rva": "0x28c807",
+          "role": "Configuration key reference in shared builder",
+          "label": "WARNING_MESSAGE_CITIZEN_HAPINESS"
+        },
+        {
+          "rva": "0x28c873",
+          "role": "Configuration key reference in shared builder",
+          "label": "WARNING_MESSAGE_CITIZEN_LOYALTY"
+        },
+        {
+          "rva": "0x28c8df",
+          "role": "Configuration key reference in shared builder",
+          "label": "WARNING_MESSAGE_CITIZEN_HEALTH"
+        },
+        {
+          "rva": "0x28c9b7",
+          "role": "Configuration key reference in shared builder",
+          "label": "WARNING_MESSAGE_CITIZEN_AMBULANCE"
+        },
+        {
+          "rva": "0x28ca8f",
+          "role": "Configuration key reference in shared builder",
+          "label": "WARNING_MESSAGE_BUILDING_ELECTRIC"
+        },
+        {
+          "rva": "0x28cbe3",
+          "role": "Configuration key reference in shared builder",
+          "label": "MESSAGE_POPUP_YELLOW"
+        },
+        {
+          "rva": "0x28cc56",
+          "role": "Configuration key reference in shared builder",
+          "label": "MESSAGE_POPUP_GREEN"
+        },
+        {
+          "rva": "0x28ccc9",
+          "role": "Configuration key reference in shared builder",
+          "label": "MESSAGE_POPUP_BLUE"
+        }
+      ],
+      "evidence": "Native configuration key references expose flags in the shared warning builder. The notification center has a separate list and settings owner."
+    },
+    {
+      "id": "editor.control_settings",
+      "title": "Control bindings, default restoration and key capture",
+      "status": "static",
+      "owners": [
+        "0x289b60",
+        "0x28a3c0",
+        "0x28b2e0",
+        "0x28ae90",
+        "0x3560c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x289d11",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Control settings"
+        },
+        {
+          "rva": "0x289eda",
+          "role": "Front-end calls control renderer"
+        },
+        {
+          "rva": "0x289ee2",
+          "role": "Front-end calls key and axis capture"
+        },
+        {
+          "rva": "0x3580b1",
+          "role": "In-game settings calls control renderer"
+        },
+        {
+          "rva": "0x3580b9",
+          "role": "In-game settings calls key and axis capture"
+        },
+        {
+          "rva": "0x28af3f",
+          "role": "Capture pressed control button"
+        },
+        {
+          "rva": "0x28afc5",
+          "role": "Check whether key is already in use"
+        },
+        {
+          "rva": "0x28b19f",
+          "role": "Capture two-axis movement"
+        },
+        {
+          "rva": "0x28a5e1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Press key to assign..."
+        },
+        {
+          "rva": "0x28a687",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "This key was in use somewhere else.\r\n(Some functions are undefined now.)"
+        },
+        {
+          "rva": "0x28a6ef",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really restore default settings?"
+        },
+        {
+          "rva": "0x28ad4f",
+          "role": "Restore stock default control bindings"
+        },
+        {
+          "rva": "0x28ad6b",
+          "role": "Save control configuration"
+        }
+      ],
+      "evidence": "Both panel routes call a common renderer and input capture helper. The exact input import names distinguish buttons from axes. The modal owner handles confirmation.",
+      "notes": "Binding definitions and default keys can be cross-checked in sovietControls.ini and controls_default.ini under media_soviet."
+    },
+    {
+      "id": "editor.ingame_rules",
+      "title": "In-game simulation rules",
+      "status": "static",
+      "owners": [
+        "0x3560c0",
+        "0x28f430"
+      ],
+      "anchors": [
+        {
+          "rva": "0x35840e",
+          "role": "Call shared gameplay setting widget",
+          "label": "Unsatisfied citizens reaction"
+        },
+        {
+          "rva": "0x358487",
+          "role": "Call shared gameplay setting widget",
+          "label": "Energy management"
+        },
+        {
+          "rva": "0x358501",
+          "role": "Call shared gameplay setting widget",
+          "label": "Water management"
+        },
+        {
+          "rva": "0x35857a",
+          "role": "Call shared gameplay setting widget",
+          "label": "Waste management"
+        },
+        {
+          "rva": "0x3585ef",
+          "role": "Call shared gameplay setting widget",
+          "label": "Maintenance"
+        },
+        {
+          "rva": "0x358668",
+          "role": "Call shared gameplay setting widget",
+          "label": "Day/night cycle"
+        },
+        {
+          "rva": "0x3586dd",
+          "role": "Call shared gameplay setting widget",
+          "label": "Seasons (summer/winter)"
+        },
+        {
+          "rva": "0x358756",
+          "role": "Call shared gameplay setting widget",
+          "label": "Building fires"
+        },
+        {
+          "rva": "0x3587d3",
+          "role": "Call shared gameplay setting widget",
+          "label": "Global events"
+        },
+        {
+          "rva": "0x35884c",
+          "role": "Call shared gameplay setting widget",
+          "label": "Vehicle availability"
+        },
+        {
+          "rva": "0x3588c1",
+          "role": "Call shared gameplay setting widget",
+          "label": "Pollution"
+        },
+        {
+          "rva": "0x358948",
+          "role": "Call shared gameplay setting widget",
+          "label": "Education simulation"
+        },
+        {
+          "rva": "0x3589cc",
+          "role": "Call shared gameplay setting widget",
+          "label": "Crime & justice"
+        },
+        {
+          "rva": "0x358a51",
+          "role": "Call shared gameplay setting widget",
+          "label": "Traffic simulation"
+        },
+        {
+          "rva": "0x358ae3",
+          "role": "Call shared gameplay setting widget",
+          "label": "Realistic mode"
+        },
+        {
+          "rva": "0x358b75",
+          "role": "Call shared gameplay setting widget",
+          "label": "Research"
+        },
+        {
+          "rva": "0x28f463",
+          "role": "Forward caller label ID from r9d to edx"
+        },
+        {
+          "rva": "0x28f4bd",
+          "role": "Resolve the forwarded label ID"
+        },
+        {
+          "rva": "0x83f151",
+          "role": "Confirmation heading in the separate rules-change dialog",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Change settings?"
+        }
+      ],
+      "evidence": "All 16 caller label IDs were decoded from r9d immediates and matched to installed English text. Shared widget 0x28f430 passes the incoming r9d value to GetString.",
+      "notes": "The final modal label belongs to window owner 0x83f130. This menu is a separate path from the new-game setup."
+    },
+    {
+      "id": "editor.workshop_categories",
+      "title": "Workshop categories and editor launcher",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x27fe70"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27cb26",
+          "role": "Dispatch Workshop categories"
+        },
+        {
+          "rva": "0x27fe98",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Workshop"
+        },
+        {
+          "rva": "0x27fed0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Subscribed items"
+        },
+        {
+          "rva": "0x280105",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Your items (WIP)"
+        },
+        {
+          "rva": "0x280315",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Open workshop"
+        },
+        {
+          "rva": "0x2803fd",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building editor"
+        },
+        {
+          "rva": "0x2804c5",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain editor"
+        },
+        {
+          "rva": "0x2805fb",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "<< Back"
+        },
+        {
+          "rva": "0x280434",
+          "role": "Check menu activation flag before Building editor branch"
+        },
+        {
+          "rva": "0x280443",
+          "role": "Compare Building editor row index with selected row"
+        }
+      ],
+      "evidence": "Workshop, subscribed/WIP items, external workshop, Building editor and Terrain editor entries are stock menu rows with native selection fields."
+    },
+    {
+      "id": "editor.workshop_list",
+      "title": "Subscribed and WIP Workshop items",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x280780"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27cb35",
+          "role": "Dispatch lists"
+        },
+        {
+          "rva": "0x280c8d",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Unsubscribe"
+        },
+        {
+          "rva": "0x280e37",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "View item in the workshop (Open in web browser)"
+        },
+        {
+          "rva": "0x280ed9",
+          "role": "Open the Steam item URL via ShellExecuteA"
+        },
+        {
+          "rva": "0x281506",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Unpublished"
+        },
+        {
+          "rva": "0x281d65",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Disable workshop items"
+        },
+        {
+          "rva": "0x281dae",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Disable subscribed items"
+        },
+        {
+          "rva": "0x28241e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Enable only used items"
+        },
+        {
+          "rva": "0x282536",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Debug logging"
+        },
+        {
+          "rva": "0x282578",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sort ascending"
+        },
+        {
+          "rva": "0x282a68",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Previous page"
+        },
+        {
+          "rva": "0x282bdb",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Next page"
+        },
+        {
+          "rva": "0x282dc1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new item"
+        },
+        {
+          "rva": "0x28312c",
+          "role": "Unsubscribe confirmation body",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really unsubscribe from this item?"
+        }
+      ],
+      "evidence": "The list renderer handles Steam item cards, subscription and filtering settings, sort direction, pages and unsubscribe confirmation."
+    },
+    {
+      "id": "editor.workshop_edit",
+      "title": "Workshop item editing and asset import",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x283960",
+        "0x283580",
+        "0x283770"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27cb44",
+          "role": "Dispatch item editor"
+        },
+        {
+          "rva": "0x283b7d",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Edit item"
+        },
+        {
+          "rva": "0x2841b2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Replace image\r\n(Browse for PNG on your disk)"
+        },
+        {
+          "rva": "0x284210",
+          "role": "Invoke PNG picker helper"
+        },
+        {
+          "rva": "0x28363b",
+          "role": "Open native PNG filename dialog via GetOpenFileNameA"
+        },
+        {
+          "rva": "0x2842b3",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Item name"
+        },
+        {
+          "rva": "0x284909",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Item tags"
+        },
+        {
+          "rva": "0x284da5",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Replace description\r\n(Browse for TXT - UTF8 on your disk)"
+        },
+        {
+          "rva": "0x284e40",
+          "role": "Invoke text picker helper"
+        },
+        {
+          "rva": "0x283828",
+          "role": "Open native description filename dialog via GetOpenFileNameA"
+        },
+        {
+          "rva": "0x284e99",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Item description"
+        },
+        {
+          "rva": "0x28570c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Import terrain"
+        },
+        {
+          "rva": "0x285932",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Run terrain editor"
+        },
+        {
+          "rva": "0x285c4b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Create new item"
+        },
+        {
+          "rva": "0x285c7b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save changes"
+        }
+      ],
+      "evidence": "Editor labels, two direct picker helper edges and their Win32 filename calls identify the local authoring flow.",
+      "notes": "File dialog controls are Windows-provided. The map identifies where the game shows them."
+    },
+    {
+      "id": "editor.workshop_upload",
+      "title": "Workshop upload, publish, delete and download feedback",
+      "status": "static",
+      "owners": [
+        "0x283960",
+        "0x27c490"
+      ],
+      "anchors": [
+        {
+          "rva": "0x285f50",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Item created"
+        },
+        {
+          "rva": "0x28639a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Item uploaded."
+        },
+        {
+          "rva": "0x286416",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Failed to upload item"
+        },
+        {
+          "rva": "0x2867f4",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Connecting to STEAMWORKS"
+        },
+        {
+          "rva": "0x28685c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Uploading item.."
+        },
+        {
+          "rva": "0x2868d4",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Upload in progress."
+        },
+        {
+          "rva": "0x286ab6",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Failed to delete item"
+        },
+        {
+          "rva": "0x286df1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Need to agree to license agreement\r\nOpen license page now?"
+        },
+        {
+          "rva": "0x2874e4",
+          "role": "Open Workshop legal agreement via ShellExecuteA"
+        },
+        {
+          "rva": "0x27ccf2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Downloading workshop items"
+        },
+        {
+          "rva": "0x27d4cf",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Downloading workshop items: %d of %d"
+        }
+      ],
+      "evidence": "Local status rendering and Steam/browser handoff are identified by exact call sites. The frame screen draws shared download progress.",
+      "notes": "Steam overlay contents and network-dependent states remain external to the native game UI."
+    },
+    {
+      "id": "editor.campaign_selection",
+      "title": "Campaign list and lock prompt",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x29dda0",
+        "0x290190"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27caf9",
+          "role": "Dispatch campaign menu"
+        },
+        {
+          "rva": "0x29ddbe",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Campaign"
+        },
+        {
+          "rva": "0x29ddec",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "A New Republic is Born"
+        },
+        {
+          "rva": "0x29df84",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Soviet Revolution"
+        },
+        {
+          "rva": "0x29e16e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Space Program"
+        },
+        {
+          "rva": "0x29e40b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "<< Back"
+        },
+        {
+          "rva": "0x27cb54",
+          "role": "Call campaign lock message helper"
+        },
+        {
+          "rva": "0x2905a4",
+          "role": "Prerequisite campaign warning",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Complete previous campaigns to unlock this campaign."
+        }
+      ],
+      "evidence": "The regular campaign labels live in 0x29dda0 and the completion requirement has its own owned native warning."
+    },
+    {
+      "id": "editor.tutorial_categories",
+      "title": "Tutorial categories and Wiki link",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x27f3f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27ca4e",
+          "role": "Dispatch tutorial categories"
+        },
+        {
+          "rva": "0x27f40e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tutorials"
+        },
+        {
+          "rva": "0x27f4ef",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Basic mechanics"
+        },
+        {
+          "rva": "0x27f664",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Transportation"
+        },
+        {
+          "rva": "0x27f765",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Energy & Networks"
+        },
+        {
+          "rva": "0x27f819",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "WIKI"
+        },
+        {
+          "rva": "0x27f96e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "<< Back"
+        }
+      ],
+      "evidence": "A distinct front-end selector reaches this shared menu-style page. Each category has a dedicated target."
+    },
+    {
+      "id": "editor.tutorial_basics",
+      "title": "Basic-mechanics tutorial picker",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x27d8a0",
+        "0x83b620"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27ca60",
+          "role": "Front-end dispatches Basics"
+        },
+        {
+          "rva": "0x83b9f3",
+          "role": "In-world tutorial picker reuses Basics"
+        },
+        {
+          "rva": "0x27d8be",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Basic mechanics"
+        },
+        {
+          "rva": "0x27d8ec",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Basic tutorial"
+        },
+        {
+          "rva": "0x27da3e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Getting resources"
+        },
+        {
+          "rva": "0x27db86",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Constructions"
+        },
+        {
+          "rva": "0x27dcd6",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Police and Government"
+        },
+        {
+          "rva": "0x27de28",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Waste management"
+        },
+        {
+          "rva": "0x27df87",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Demolition & Scrapping"
+        },
+        {
+          "rva": "0x27e0e7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Maintenance"
+        }
+      ],
+      "evidence": "Both uses dispatch the same code owner, which uses the stock menu row buffer."
+    },
+    {
+      "id": "editor.tutorial_transport",
+      "title": "Transportation tutorial picker",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x27e320",
+        "0x83b620"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27ca72",
+          "role": "Front-end dispatches Transportation"
+        },
+        {
+          "rva": "0x83bb35",
+          "role": "In-world picker reuses Transportation"
+        },
+        {
+          "rva": "0x27e33e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Transportation"
+        },
+        {
+          "rva": "0x27e36c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Personal cars"
+        },
+        {
+          "rva": "0x27e4c2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Transfer stations"
+        },
+        {
+          "rva": "0x27e613",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Railways and semaphores"
+        },
+        {
+          "rva": "0x27e757",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Airplanes and tourism"
+        },
+        {
+          "rva": "0x27e8a6",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Ships and containers"
+        },
+        {
+          "rva": "0x27e9f6",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Forklifts and distribution"
+        },
+        {
+          "rva": "0x27eb53",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Helicopters"
+        },
+        {
+          "rva": "0x27eca0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Metro"
+        }
+      ],
+      "evidence": "Both front-end and open-window routes share the same stock menu owner."
+    },
+    {
+      "id": "editor.tutorial_networks",
+      "title": "Energy and networks tutorial picker",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x27eec0",
+        "0x83b620"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27ca84",
+          "role": "Front-end dispatches Energy and Networks"
+        },
+        {
+          "rva": "0x83bbbe",
+          "role": "In-world picker reuses Energy and Networks"
+        },
+        {
+          "rva": "0x27eede",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Energy & Networks"
+        },
+        {
+          "rva": "0x27ef0c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Electricity and fuel"
+        },
+        {
+          "rva": "0x27f066",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Heating and Seasons"
+        },
+        {
+          "rva": "0x27f1c3",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Water and Sewage"
+        }
+      ],
+      "evidence": "Shared front-end and open-window routes with dedicated energy, heat/seasons and water rows."
+    },
+    {
+      "id": "editor.tutorial_runtime",
+      "title": "Tutorial prompts, tutorial completion and campaign completion",
+      "status": "static",
+      "owners": [
+        "0x11d520",
+        "0x64d3b0",
+        "0x71f8e0",
+        "0x83b080",
+        "0x8458e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x11d9e1",
+          "role": "Outer frame calls tutorial runtime"
+        },
+        {
+          "rva": "0x64eebd",
+          "role": "End-of-tutorial text",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "That's all for this tutorial!"
+        },
+        {
+          "rva": "0x720372",
+          "role": "Open-window dispatcher calls tutorial completed modal"
+        },
+        {
+          "rva": "0x83b592",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tutorial completed"
+        },
+        {
+          "rva": "0x720587",
+          "role": "Open-window dispatcher calls campaign completed modal"
+        }
+      ],
+      "evidence": "Direct dispatch edges and actual completion labels identify separate in-world UI from front-end tutorial menus.",
+      "notes": "Most step text is loaded from active tutorial state and scripts."
+    },
+    {
+      "id": "editor.credits",
+      "title": "Credits menu and body text",
+      "status": "static",
+      "owners": [
+        "0x27c490",
+        "0x2878b0",
+        "0x2879c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x27cb08",
+          "role": "Dispatch credits submenu"
+        },
+        {
+          "rva": "0x2878f1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Credits"
+        },
+        {
+          "rva": "0x28791e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "<< Back"
+        },
+        {
+          "rva": "0x27d48a",
+          "role": "Front-end frame calls credits body"
+        },
+        {
+          "rva": "0x287a8b",
+          "role": "Resolve multiline credits text from the language table"
+        }
+      ],
+      "evidence": "Two deliberately separate callers identify the title/back row and long text renderer."
+    },
+    {
+      "id": "editor.terrain_dispatch",
+      "title": "Terrain editor tool panel dispatch",
+      "status": "static",
+      "owners": [
+        "0x3367f0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33c741",
+          "role": "Reference terrain tab key",
+          "label": "terrain"
+        },
+        {
+          "rva": "0x33c769",
+          "role": "Reference generator tab key",
+          "label": "randomterrain"
+        },
+        {
+          "rva": "0x33c781",
+          "role": "Reference erosion tab key",
+          "label": "watererosion"
+        },
+        {
+          "rva": "0x33c799",
+          "role": "Reference settlement generator key",
+          "label": "makecity"
+        },
+        {
+          "rva": "0x33c7b4",
+          "role": "Reference borders tab key",
+          "label": "borders"
+        },
+        {
+          "rva": "0x33c7d6",
+          "role": "Reference resources tab key",
+          "label": "resources"
+        },
+        {
+          "rva": "0x33c7ed",
+          "role": "Reference trees tab key",
+          "label": "trees"
+        },
+        {
+          "rva": "0x33c819",
+          "role": "Reference rocks tab key",
+          "label": "rocks"
+        },
+        {
+          "rva": "0x33d9b6",
+          "role": "Dispatch terrain panel"
+        },
+        {
+          "rva": "0x33d9d6",
+          "role": "Dispatch generator panel"
+        },
+        {
+          "rva": "0x33d9f6",
+          "role": "Dispatch erosion panel"
+        },
+        {
+          "rva": "0x33da16",
+          "role": "Dispatch city generator"
+        },
+        {
+          "rva": "0x33da46",
+          "role": "Dispatch border panel"
+        },
+        {
+          "rva": "0x33da76",
+          "role": "Dispatch rocks panel"
+        },
+        {
+          "rva": "0x33daa6",
+          "role": "Dispatch trees panel"
+        },
+        {
+          "rva": "0x33dac3",
+          "role": "Dispatch resource panel"
+        }
+      ],
+      "evidence": "Matching RIP-relative mode strings appear in tab construction and in the renderer branches. The branch calls target distinct panel owners.",
+      "notes": "These branches are in the shared in-world renderer, even when the terrain editor was launched from Workshop."
+    },
+    {
+      "id": "editor.terrain_heightmap",
+      "title": "Terrain heightmap and display tools",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x249220",
+        "0x24e950",
+        "0x32b8c0",
+        "0x2483a0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d9b6",
+          "role": "Dispatch terrain panel"
+        },
+        {
+          "rva": "0x24935a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Topography"
+        },
+        {
+          "rva": "0x2493f0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Show texture"
+        },
+        {
+          "rva": "0x249475",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Water"
+        },
+        {
+          "rva": "0x249697",
+          "role": "DDS heightmap action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Replace heightmap DDS"
+        },
+        {
+          "rva": "0x249889",
+          "role": "PNG heightmap action",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Replace heightmap PNG"
+        },
+        {
+          "rva": "0x249906",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain tools"
+        },
+        {
+          "rva": "0x249b9a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain height (m)"
+        },
+        {
+          "rva": "0x249cda",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain offset (m)"
+        },
+        {
+          "rva": "0x249e8d",
+          "role": "Delegate brush controls"
+        },
+        {
+          "rva": "0x32bf43",
+          "role": "Terrain tool dispatch invokes a filename dialog helper"
+        },
+        {
+          "rva": "0x2484c0",
+          "role": "Open heightmap file dialog via GetOpenFileNameA"
+        }
+      ],
+      "evidence": "The heightmap panel distinguishes native DDS and PNG paths. Brush drawing is shared, and later selected-terrain code hands off to a Win32 picker."
+    },
+    {
+      "id": "editor.terrain_brush",
+      "title": "Shared terrain brush controls",
+      "status": "static",
+      "owners": [
+        "0x24e950",
+        "0x249220",
+        "0x249f00",
+        "0x24b640",
+        "0x24e240",
+        "0x25e7a0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x249e8d",
+          "role": "Heightmap tools use shared brush"
+        },
+        {
+          "rva": "0x24a210",
+          "role": "Rocks use shared brush"
+        },
+        {
+          "rva": "0x24d703",
+          "role": "Trees use shared brush"
+        },
+        {
+          "rva": "0x24e8ef",
+          "role": "Resource painting uses shared brush"
+        },
+        {
+          "rva": "0x25ed3d",
+          "role": "Erosion uses shared brush"
+        },
+        {
+          "rva": "0x24edbe",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Brush"
+        },
+        {
+          "rva": "0x24eef2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Inner range"
+        },
+        {
+          "rva": "0x24f138",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Outer range"
+        },
+        {
+          "rva": "0x24f415",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Strength"
+        },
+        {
+          "rva": "0x24f5e9",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Limit:"
+        },
+        {
+          "rva": "0x24f954",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cursor Height"
+        }
+      ],
+      "evidence": "Five independent owner calls lead to the same brush settings layout, which renders inner and outer radius, strength and height limit."
+    },
+    {
+      "id": "editor.terrain_generator",
+      "title": "Advanced terrain generator",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x260440"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d9d6",
+          "role": "Dispatch randomterrain generator"
+        },
+        {
+          "rva": "0x260503",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Wireframe"
+        },
+        {
+          "rva": "0x26075c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Base algorithm"
+        },
+        {
+          "rva": "0x2608af",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Perlin scale X"
+        },
+        {
+          "rva": "0x2609c2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Perlin scale Y"
+        },
+        {
+          "rva": "0x260d08",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Diamond coef. (0.1 - 2)"
+        },
+        {
+          "rva": "0x261162",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain balance"
+        },
+        {
+          "rva": "0x261901",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Terrain weights"
+        },
+        {
+          "rva": "0x2620f3",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Generate"
+        },
+        {
+          "rva": "0x2624b2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Smooth size"
+        },
+        {
+          "rva": "0x262631",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Smooth iterations"
+        },
+        {
+          "rva": "0x262762",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Smooth"
+        }
+      ],
+      "evidence": "The terrain generator branch draws an algorithm selector, control values and terrain-balance, weight, generation and smoothing actions."
+    },
+    {
+      "id": "editor.terrain_erosion",
+      "title": "Erosion, rainfall and smoothing",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x25e7a0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d9f6",
+          "role": "Dispatch watererosion"
+        },
+        {
+          "rva": "0x25edc2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Strength"
+        },
+        {
+          "rva": "0x25ef36",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Rain scale"
+        },
+        {
+          "rva": "0x25f163",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Erosion angle"
+        },
+        {
+          "rva": "0x25f2dc",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Smooth entire terrain"
+        },
+        {
+          "rva": "0x25f588",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Height end"
+        },
+        {
+          "rva": "0x25f858",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "m"
+        },
+        {
+          "rva": "0x25fdd9",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Smooth"
+        }
+      ],
+      "evidence": "The exact mode string selects this owner. Rain scaling, erosion angle and smoothing labels are separately referenced."
+    },
+    {
+      "id": "editor.terrain_borders",
+      "title": "Terrain borders and polygon operations",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x25ad30",
+        "0x83e730"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33da46",
+          "role": "Dispatch borders panel"
+        },
+        {
+          "rva": "0x25b4d3",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Make default"
+        },
+        {
+          "rva": "0x25bc6c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clear points"
+        },
+        {
+          "rva": "0x25bf31",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Refresh border heights"
+        },
+        {
+          "rva": "0x83e74f",
+          "role": "Border-save validation dialog heading",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Border problem"
+        },
+        {
+          "rva": "0x83e7e4",
+          "role": "Default border confirmation body",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current borders cannot be saved.\r\nSave with default borders?"
+        }
+      ],
+      "evidence": "The native borders branch has reset, removal and height actions. The save-time invalid-border modal has its own renderer."
+    },
+    {
+      "id": "editor.terrain_cities",
+      "title": "Terrain city generation and road distance",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x25c3e0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33da16",
+          "role": "Dispatch makecity panel"
+        },
+        {
+          "rva": "0x25c48f",
+          "role": "Reference make_city tool key",
+          "label": "make_city"
+        },
+        {
+          "rva": "0x25c4de",
+          "role": "Reference road adjacency tool key",
+          "label": "building_near_road"
+        },
+        {
+          "rva": "0x25c544",
+          "role": "Reference building selection key",
+          "label": "random_selected_building"
+        },
+        {
+          "rva": "0x25c882",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Road distance"
+        },
+        {
+          "rva": "0x25ca53",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Make from buildings:"
+        },
+        {
+          "rva": "0x25cad4",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clear all"
+        },
+        {
+          "rva": "0x25cb51",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "(select buildings from bottom menu)"
+        }
+      ],
+      "evidence": "Stock tool string keys and the road/building controls share this owner. The city generator dispatch is explicit."
+    },
+    {
+      "id": "editor.terrain_rocks",
+      "title": "Rocks and oasis generation",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x249f00"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33da76",
+          "role": "Dispatch rocks panel"
+        },
+        {
+          "rva": "0x24a25a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Auto-generate rocks"
+        },
+        {
+          "rva": "0x24a27a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Auto-generate rocks or oasis"
+        },
+        {
+          "rva": "0x24a33f",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Height start"
+        },
+        {
+          "rva": "0x24a743",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Height fall"
+        },
+        {
+          "rva": "0x24a91f",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Angle start"
+        },
+        {
+          "rva": "0x24aedc",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Generate rocks"
+        },
+        {
+          "rva": "0x24b108",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clear rocks"
+        },
+        {
+          "rva": "0x24b2d1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Generate oasis"
+        },
+        {
+          "rva": "0x24b500",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clear oasis"
+        }
+      ],
+      "evidence": "Mode dispatch plus distinct generation, clear and terrain-gating labels locate separate rock and oasis paths."
+    },
+    {
+      "id": "editor.terrain_trees",
+      "title": "Tree placement, tree lines and automatic fill",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x24b640",
+        "0x83dd10",
+        "0x83f740"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33daa6",
+          "role": "Dispatch trees panel"
+        },
+        {
+          "rva": "0x24b974",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Delete all trees"
+        },
+        {
+          "rva": "0x24ba40",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add trees on click"
+        },
+        {
+          "rva": "0x24bafb",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tree line"
+        },
+        {
+          "rva": "0x24bcb0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Space size"
+        },
+        {
+          "rva": "0x24beac",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Space random"
+        },
+        {
+          "rva": "0x24c03b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Side scattering"
+        },
+        {
+          "rva": "0x24c28b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Select trees"
+        },
+        {
+          "rva": "0x24c2f9",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building/road collision"
+        },
+        {
+          "rva": "0x24d744",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Auto-generate trees"
+        },
+        {
+          "rva": "0x24d974",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Trees multiplier Z"
+        },
+        {
+          "rva": "0x24daff",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Placement precision"
+        },
+        {
+          "rva": "0x24e136",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Fill map (Patience, takes a while)"
+        },
+        {
+          "rva": "0x83dd2f",
+          "role": "Confirm fill map",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Fill map with trees?"
+        },
+        {
+          "rva": "0x83f7f2",
+          "role": "Confirm removing all trees",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Do you want to remove all trees?"
+        }
+      ],
+      "evidence": "The trees panel shows manual, line, automatic and mass-edit branches. The two potentially destructive actions have distinct stock modal labels."
+    },
+    {
+      "id": "editor.terrain_resources",
+      "title": "Terrain resource painting and erasing",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x24e240"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33dac3",
+          "role": "Dispatch resources panel"
+        },
+        {
+          "rva": "0x24e314",
+          "role": "Lookup coal painting tool",
+          "label": "paint_coal"
+        },
+        {
+          "rva": "0x24e385",
+          "role": "Lookup coal erasing tool",
+          "label": "erase_coal"
+        },
+        {
+          "rva": "0x24e3e4",
+          "role": "Lookup iron painting tool",
+          "label": "paint_iron"
+        },
+        {
+          "rva": "0x24e444",
+          "role": "Lookup iron erasing tool",
+          "label": "erase_iron"
+        },
+        {
+          "rva": "0x24e49b",
+          "role": "Lookup oil painting tool",
+          "label": "paint_oil"
+        },
+        {
+          "rva": "0x24e4f3",
+          "role": "Lookup oil erasing tool",
+          "label": "erase_oil"
+        },
+        {
+          "rva": "0x24e54a",
+          "role": "Lookup uranium painting tool",
+          "label": "paint_uranium"
+        },
+        {
+          "rva": "0x24e5a2",
+          "role": "Lookup uranium erasing tool",
+          "label": "erase_uranium"
+        },
+        {
+          "rva": "0x24e5f9",
+          "role": "Lookup bauxite painting tool",
+          "label": "paint_bauxite"
+        },
+        {
+          "rva": "0x24e651",
+          "role": "Lookup bauxite erasing tool",
+          "label": "erase_bauxite"
+        },
+        {
+          "rva": "0x24e7e0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clear all resources on map"
+        }
+      ],
+      "evidence": "Tool name operands expose all five grouped pairs in this stock renderer independently of the localized tooltip text."
+    },
+    {
+      "id": "editor.building_editor_project",
+      "title": "Building editor project, save and export",
+      "status": "static",
+      "owners": [
+        "0xb5850",
+        "0xe5b20"
+      ],
+      "anchors": [
+        {
+          "rva": "0xc1eb6",
+          "role": "Native building editor frame calls its GUI owner"
+        },
+        {
+          "rva": "0xe5c10",
+          "role": "Reference project menu key",
+          "label": "system"
+        },
+        {
+          "rva": "0xe66c2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Game saving & exit"
+        },
+        {
+          "rva": "0xe68d2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save"
+        },
+        {
+          "rva": "0xe6903",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Save as"
+        },
+        {
+          "rva": "0xe6933",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Quit to menu"
+        },
+        {
+          "rva": "0xe6b79",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "New building"
+        },
+        {
+          "rva": "0xe6c0d",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Load building"
+        },
+        {
+          "rva": "0xe6cba",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Export to game"
+        },
+        {
+          "rva": "0xe7287",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Remove from game"
+        },
+        {
+          "rva": "0xe742a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really start a new project?"
+        }
+      ],
+      "evidence": "The separate building-editor frame enters a common editor GUI owner. The project branch exposes file management and game-export actions."
+    },
+    {
+      "id": "editor.building_editor_model",
+      "title": "Building editor model, parts and floors",
+      "status": "static",
+      "owners": [
+        "0xe5b20",
+        "0xe4b00"
+      ],
+      "anchors": [
+        {
+          "rva": "0xe7d62",
+          "role": "Reference native buildingparts key",
+          "label": "buildingparts"
+        },
+        {
+          "rva": "0xe7de4",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Use custom NMF"
+        },
+        {
+          "rva": "0xe802d",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Reload custom NMF"
+        },
+        {
+          "rva": "0xe8217",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Import OBJ"
+        },
+        {
+          "rva": "0xe8311",
+          "role": "Invoke model picker helper"
+        },
+        {
+          "rva": "0xe4b7b",
+          "role": "Show native model filename dialog via GetOpenFileNameW"
+        },
+        {
+          "rva": "0xe8afd",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Elements"
+        },
+        {
+          "rva": "0xe931b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building parts"
+        },
+        {
+          "rva": "0xe9b46",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Part name"
+        },
+        {
+          "rva": "0xe9dfd",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "New part"
+        },
+        {
+          "rva": "0xea48e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Floor height"
+        },
+        {
+          "rva": "0xea5c3",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "New floor"
+        },
+        {
+          "rva": "0xea734",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Copy floor"
+        },
+        {
+          "rva": "0xea9e7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Remove floor"
+        }
+      ],
+      "evidence": "The parts branch contains model-import, element, part and floor blocks. OBJ selection reaches a separate native Windows helper."
+    },
+    {
+      "id": "editor.building_editor_properties",
+      "title": "Building editor type settings, resources and storage",
+      "status": "static",
+      "owners": [
+        "0xe5b20",
+        "0x83fbe0"
+      ],
+      "anchors": [
+        {
+          "rva": "0xeac2a",
+          "role": "Reference native buildingsettings key",
+          "label": "buildingsettings"
+        },
+        {
+          "rva": "0xeac8b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building type"
+        },
+        {
+          "rva": "0xec897",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Quality of living (0-100)"
+        },
+        {
+          "rva": "0xec95f",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Citizen Capacity"
+        },
+        {
+          "rva": "0xecebb",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Consumption of resources"
+        },
+        {
+          "rva": "0xed3d6",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Production of resources"
+        },
+        {
+          "rva": "0xed9e2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Storage list"
+        },
+        {
+          "rva": "0xeda5f",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add storage"
+        },
+        {
+          "rva": "0xedc15",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Remove storage"
+        },
+        {
+          "rva": "0xee44d",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add resource visualization areas"
+        },
+        {
+          "rva": "0xeeb66",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Sewage pollution"
+        },
+        {
+          "rva": "0xeec8c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Workers"
+        },
+        {
+          "rva": "0xef9c3",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Repair area radius"
+        },
+        {
+          "rva": "0x83fc91",
+          "role": "Confirm type change in the shared modal renderer",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Change building type?\r\n(all settings will reset)"
+        }
+      ],
+      "evidence": "Building type and building-type-specific labels prove the settings branch. Consumption, production, storage and cultural/service properties use separate row blocks.",
+      "notes": "Several type-specific branches repeat labels. The relevant site is selected by active building type."
+    },
+    {
+      "id": "editor.building_editor_connections",
+      "title": "Building editor connections, parking and traffic geometry",
+      "status": "static",
+      "owners": [
+        "0xe5b20"
+      ],
+      "anchors": [
+        {
+          "rva": "0xf1c23",
+          "role": "Reference native buildingconnections key",
+          "label": "buildingconnections"
+        },
+        {
+          "rva": "0xf1cae",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Connections"
+        },
+        {
+          "rva": "0xf20c1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Inner roads"
+        },
+        {
+          "rva": "0xf2852",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Water Square"
+        },
+        {
+          "rva": "0xf2a69",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Build mud road"
+        },
+        {
+          "rva": "0xf2a8a",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Tram"
+        },
+        {
+          "rva": "0xf2aab",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Trolley roads"
+        },
+        {
+          "rva": "0xf2d16",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Parking / Stations"
+        },
+        {
+          "rva": "0xf2f74",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "non-blocking station"
+        },
+        {
+          "rva": "0xf32a7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Pick entry points"
+        },
+        {
+          "rva": "0xf3331",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Pick exit points"
+        },
+        {
+          "rva": "0xf34f1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Clear points"
+        },
+        {
+          "rva": "0xf35ee",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Pick walking points"
+        }
+      ],
+      "evidence": "The connection branch exposes inner roads, transport variants, parking or station geometry, and walking/entry/exit point tools."
+    },
+    {
+      "id": "editor.building_editor_construction",
+      "title": "Building editor construction phases, cost and connection points",
+      "status": "static",
+      "owners": [
+        "0xe5b20"
+      ],
+      "anchors": [
+        {
+          "rva": "0xf3716",
+          "role": "Reference native buildingconstruction key",
+          "label": "buildingconstruction"
+        },
+        {
+          "rva": "0xf376e",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Total cost"
+        },
+        {
+          "rva": "0xf3898",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Price if funded with rubles"
+        },
+        {
+          "rva": "0xf3a5c",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Price if funded with dollars"
+        },
+        {
+          "rva": "0xf3c29",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "List of phases"
+        },
+        {
+          "rva": "0xf4213",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Remove phase"
+        },
+        {
+          "rva": "0xf4293",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add phase"
+        },
+        {
+          "rva": "0xf4302",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current phase"
+        },
+        {
+          "rva": "0xf4d70",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cost coefficient"
+        },
+        {
+          "rva": "0xf4e76",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Connected parts"
+        },
+        {
+          "rva": "0xf554b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Connect part"
+        }
+      ],
+      "evidence": "The separate construction tab covers material cost, ordered phases, coefficients and connecting parts."
+    },
+    {
+      "id": "editor.building_editor_particles",
+      "title": "Building editor particles, lights and miscellaneous flags",
+      "status": "static",
+      "owners": [
+        "0xe5b20"
+      ],
+      "anchors": [
+        {
+          "rva": "0xe5d10",
+          "role": "Reference native buildingvarious key",
+          "label": "buildingvarious"
+        },
+        {
+          "rva": "0xf56cc",
+          "role": "Reference native buildingparticles key",
+          "label": "buildingparticles"
+        },
+        {
+          "rva": "0xf55e4",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Cranes and fire truck positions"
+        },
+        {
+          "rva": "0xf5667",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Add position"
+        },
+        {
+          "rva": "0xf5717",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Particle types"
+        },
+        {
+          "rva": "0xf595b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Can have transparent"
+        },
+        {
+          "rva": "0xf5ad7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Building transparent"
+        },
+        {
+          "rva": "0xf5d77",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Blinking light (only applies to lights with custom color)"
+        },
+        {
+          "rva": "0xf5dd9",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Light size"
+        },
+        {
+          "rva": "0xf5e90",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Custom color RGB (set to 0 0 0 for default lights)"
+        }
+      ],
+      "evidence": "Native tab key references locate the miscellaneous and particle branches, with verified controls for position, lighting and transparency."
+    },
+    {
+      "id": "editor.scenario_objectives",
+      "title": "Scenario objectives, reward and lock details",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x3a6370",
+        "0x71f8e0",
+        "0x845f00",
+        "0x7260c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d706",
+          "role": "In-world panel dispatches objectives"
+        },
+        {
+          "rva": "0x3a70b1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "No active objectives"
+        },
+        {
+          "rva": "0x728125",
+          "role": "Standard window title branch for Scenarios",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Scenarios"
+        },
+        {
+          "rva": "0x720579",
+          "role": "Window dispatcher calls scenario details owner"
+        },
+        {
+          "rva": "0x84651f",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Reward"
+        },
+        {
+          "rva": "0x8466aa",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Research"
+        },
+        {
+          "rva": "0x84693b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Blueprints"
+        },
+        {
+          "rva": "0x846baf",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Locked"
+        },
+        {
+          "rva": "0x846c10",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "You need %d citizens to start this scenario."
+        },
+        {
+          "rva": "0x846e4d",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "You need the following research completed to start this scenario:"
+        },
+        {
+          "rva": "0x846f5b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Scenario is already running."
+        }
+      ],
+      "evidence": "Window routing and localized lock/reward conditions identify the scenario detail and active objectives interfaces.",
+      "notes": "Scenario content and reward values are filled from the active script. This evidence establishes the player-facing flow and does not establish a separate visual scenario-authoring screen."
+    },
+    {
+      "id": "editor.scripts_runtime",
+      "title": "Script listing and launch/stop modals",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x3a2ea0",
+        "0x71f8e0",
+        "0x83bd90",
+        "0x83c410",
+        "0x83c910"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d6a6",
+          "role": "In-world dispatch calls script list"
+        },
+        {
+          "rva": "0x3a2fd1",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Stop all scripts"
+        },
+        {
+          "rva": "0x720383",
+          "role": "Window dispatch calls script/scenario start prompt"
+        },
+        {
+          "rva": "0x83bde0",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really start this scenario?"
+        },
+        {
+          "rva": "0x83be07",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really start this script?"
+        },
+        {
+          "rva": "0x83c456",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Stop this script?"
+        },
+        {
+          "rva": "0x83c92f",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Stop all scripts"
+        },
+        {
+          "rva": "0x83c9bc",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Really stop all scripts?"
+        }
+      ],
+      "evidence": "Local script display and confirmation dialogs are distinct from script data on disk.",
+      "notes": "The visible script contents depend on installed and active scenarios."
+    },
+    {
+      "id": "editor.timelapse",
+      "title": "Screenshot and time-lapse settings",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x3a35b0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d6c6",
+          "role": "Dispatch time-lapse panel"
+        },
+        {
+          "rva": "0x3a3880",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Take screenshot"
+        },
+        {
+          "rva": "0x3a38b7",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Set current camera position as time-lapse camera position"
+        },
+        {
+          "rva": "0x3a3901",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Position not set yet"
+        },
+        {
+          "rva": "0x3a3c6b",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Image prefix"
+        },
+        {
+          "rva": "0x3a3fa2",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Enable time-lapse"
+        },
+        {
+          "rva": "0x3a4067",
+          "role": "Localized label lookup",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Frequency (seconds)"
+        }
+      ],
+      "evidence": "The native time-lapse tab's settings resolve to a separate owner with camera, prefix, interval and screenshot actions."
+    },
+    {
+      "id": "editor.tech_gap",
+      "title": "Standalone ModelViewer and visual scenario authoring",
+      "status": "inferred",
+      "owners": [],
+      "anchors": [],
+      "evidence": "The executable inventory contains ModelViewer.exe separately. SOVIET64.exe exposes a script and scenario player, an external script import path and the two editing modes mapped above.",
+      "notes": "Owner and controls of ModelViewer.exe are outside this SOVIET64.exe map. A dedicated visual scenario-authoring screen has no confirmed SOVIET64.exe owner in this pass."
+    },
+    {
+      "id": "editor.questions_and_answers",
+      "title": "In-world Questions and answers panel",
+      "status": "static",
+      "owners": [
+        "0x3367f0",
+        "0x4b5680",
+        "0x7260c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x33d966",
+          "role": "Compare first byte of qa tab key"
+        },
+        {
+          "rva": "0x33d989",
+          "role": "In-world renderer calls qa panel"
+        },
+        {
+          "rva": "0x727fe5",
+          "role": "Standard window title for Questions and answers",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Questions and answers"
+        },
+        {
+          "rva": "0x4b5938",
+          "role": "Resolve dynamic text ID"
+        },
+        {
+          "rva": "0x4b59b2",
+          "role": "Resolve another dynamic text ID"
+        },
+        {
+          "rva": "0x4b5a91",
+          "role": "Hit-test a native panel control"
+        },
+        {
+          "rva": "0x4b5c60",
+          "role": "Hit-test another native panel control"
+        },
+        {
+          "rva": "0x4b617e",
+          "role": "Reference UI click sound before interaction"
+        },
+        {
+          "rva": "0x4b622b",
+          "role": "Resolve another text ID from runtime state"
+        }
+      ],
+      "evidence": "The in-world route compares the literal qa entry. The owner contains native rendering, hit-testing and localization without constant text IDs for its category rows.",
+      "notes": "The exact text payload and mapping from data rows to navigation actions require further tracing."
+    },
+    {
+      "id": "editor.save_feedback",
+      "title": "Save results and autosave errors",
+      "status": "static",
+      "owners": [
+        "0x32b8c0"
+      ],
+      "anchors": [
+        {
+          "rva": "0x333a84",
+          "role": "Autosave out-of-video-memory notification",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "ERROR WHILE \r\nAUTO-SAVING!!!\r\n(out of video Memory)"
+        },
+        {
+          "rva": "0x333b7e",
+          "role": "Completion notification with selected name and folder",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Current game was saved:\r\nName: \"%ls\"\r\n(Folder: \"%ls\")"
+        },
+        {
+          "rva": "0x333d18",
+          "role": "Low disk space warning",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "Not enough free space on disk.\r\nSave data may be corrupted."
+        },
+        {
+          "rva": "0x333ea3",
+          "role": "Manual save out-of-video-memory notification",
+          "symbol": "C3D_LANGUAGE::GetString",
+          "label": "ERROR WHILE SAVING!!!\r\n(out of video Memory)\r\nName: \"%ls\"\r\n(Folder: \"%ls\")"
+        }
+      ],
+      "evidence": "The in-world game processing owner issues separate localized result messages after save operations."
+    }
+  ]
+}

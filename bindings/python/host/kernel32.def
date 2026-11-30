@@ -1,0 +1,8 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+    GetModuleHandleExW
+    GetModuleFileNameW
+    GetModuleHandleW
+    LoadLibraryExW
+    GetProcAddress
+    GetLastError
