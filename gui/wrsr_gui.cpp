@@ -2,6 +2,7 @@
 #include "ui_locale.h"
 #include "menu.h"
 #include "menu_style.h"
+#include "toolbar_icon.h"
 #include "native_calls.h"
 #include "profile_check.h"
 #include "../vendor/mod_metadata.h"
@@ -278,6 +279,8 @@ struct Button {
     WrsrGuiToolbarAnchor anchor;
     WrsrGuiButton api;
     Object texture;
+    const void* iconBytes;
+    unsigned iconByteCount;
 };
 
 Button buttons[kMaxButtons];
@@ -421,11 +424,41 @@ int addButton(WrsrGuiToolbarAnchor anchor, const WrsrGuiButton* button)
         buttons[i] = buttons[i - 1];
         --i;
     }
-    buttons[i] = {anchor, *button, nullptr};
+    buttons[i] = {anchor, *button, nullptr, nullptr, 0};
     return 1;
 }
 
+int setToolbarIcon(const char* id, const void* bytes, unsigned byteCount)
+{
+    if (!id || !bytes || !byteCount || byteCount > 8 * 1024 * 1024) return 0;
+    for (unsigned i = 0; i < buttonCount; ++i) {
+        if (!sameString(id, buttons[i].api.id)) continue;
+        buttons[i].iconBytes = bytes;
+        buttons[i].iconByteCount = byteCount;
+        return 1;
+    }
+    return 0;
+}
+
 using CreateTexture = Object(*)(Object, const char*);
+
+Object loadIconMemory(const char* key, const void* data, unsigned length)
+{
+    // The engine caches textures by name in a fixed-length field.
+    unsigned long long hash = 14695981039346656037ull;
+    for (const char* cursor = key; *cursor; ++cursor) {
+        hash ^= static_cast<unsigned char>(*cursor);
+        hash *= 1099511628211ull;
+    }
+    char name[] = "wrsr_icon_0000000000000000.png";
+    for (unsigned i = 0; i < 16; ++i) {
+        name[10 + i] = "0123456789abcdef"[(hash >> (i * 4)) & 15];
+    }
+    const auto texture = imported<CreateTexture>(profile::create_managed_texture_rva)(guiTextureManager, name);
+    using Load = int(*)(Object, const void*, unsigned, int, int, unsigned, int);
+    const auto load = reinterpret_cast<Load>(static_cast<Object>(host->engineModule) + profile::engine_load_icon_rva);
+    return texture && !load(texture, data, length, 0, 0, 1, 0) ? texture : nullptr;
+}
 
 Object loadExternalIcon(const char* path)
 {
@@ -440,24 +473,7 @@ Object loadExternalIcon(const char* path)
     const bool read = data && ReadFile(file, data, static_cast<unsigned>(length), &bytes, nullptr) && bytes == length;
     CloseHandle(file);
 
-    Object texture = nullptr;
-    if (read) {
-        // The engine caches textures by name and stores that name in a fixed
-        // buffer. Key a disk file by its path without passing the path to C3D.
-        unsigned long long hash = 14695981039346656037ull;
-        for (const char* cursor = path; *cursor; ++cursor) {
-            hash ^= static_cast<unsigned char>(*cursor);
-            hash *= 1099511628211ull;
-        }
-        char name[] = "wrsr_icon_0000000000000000.png";
-        for (unsigned i = 0; i < 16; ++i) {
-            name[10 + i] = "0123456789abcdef"[(hash >> (i * 4)) & 15];
-        }
-        texture = imported<CreateTexture>(profile::create_managed_texture_rva)(guiTextureManager, name);
-        using Load = int(*)(Object, void*, unsigned, int, int, unsigned, int);
-        const auto load = reinterpret_cast<Load>(static_cast<Object>(host->engineModule) + profile::engine_load_icon_rva);
-        if (texture && load(texture, data, bytes, 0, 0, 1, 0)) texture = nullptr;
-    }
+    const auto texture = read ? loadIconMemory(path, data, bytes) : nullptr;
     if (data) HeapFree(heap, 0, data);
     return texture;
 }
@@ -476,8 +492,14 @@ void loadTextures(void* game)
 {
     originalLoad(game);
     for (unsigned i = 0; i < buttonCount; ++i) {
-        buttons[i].texture = loadIcon(buttons[i].api.iconPath);
-        if (!buttons[i].texture) host->log("wrsr.gui  could not load icon for %s", buttons[i].api.id);
+        auto& entry = buttons[i];
+        entry.texture = nullptr;
+        if (entry.iconBytes) {
+            entry.texture = loadIconMemory(entry.api.id, entry.iconBytes, entry.iconByteCount);
+            if (!entry.texture) host->log("wrsr.gui  could not load in-memory icon for %s", entry.api.id);
+        }
+        if (!entry.texture) entry.texture = loadIcon(entry.api.iconPath);
+        if (!entry.texture) host->log("wrsr.gui  could not load icon for %s", entry.api.id);
     }
 }
 
@@ -861,6 +883,7 @@ const WrsrGuiApi api{
     addMainMenuPage, openMainMenuPage, closeMainMenuPage, hookPopupBody,
 };
 const WrsrGuiMenuApi menuApi{sizeof(WrsrGuiMenuApi), addAfterWorkshop, addCanvas};
+const WrsrGuiToolbarIconApi toolbarIconApi{sizeof(WrsrGuiToolbarIconApi), setToolbarIcon};
 constexpr WrsrModSetting guiSettings[]{
     {L"Native toolbar", [](void*) -> const wchar_t* { return toolbarReady ? (isRussian() ? L"Доступна" : L"Available") : (isRussian() ? L"Недоступна" : L"Unavailable"); }, nullptr},
     {L"Native menu pages", [](void*) -> const wchar_t* { return menuPageReady ? (isRussian() ? L"Доступны" : L"Available") : (isRussian() ? L"Недоступны" : L"Unavailable"); }, nullptr},
@@ -1029,7 +1052,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
 {
     host = loader;
     info->name = "Panel Foundry";
-    info->version = "0.4.2";
+    info->version = "0.4.3";
     if (!wrsr::detail::profileMatches(loader) ||
         !wrsr::detail::guardsMatch(loader, loader->exeBase, profile::image_size, profile::code_guards) ||
         !wrsr::detail::guardsMatch(loader, loader->engineModule, profile::engine_image_size, profile::engine_guards)) {
@@ -1048,6 +1071,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* loader, TsmPlu
     return host->provide(WRSR_GUI_SERVICE, WRSR_GUI_VERSION, &api) &&
         host->provide(WRSR_GUI_MENU_SERVICE, WRSR_GUI_MENU_VERSION, &menuApi) &&
         host->provide(WRSR_GUI_MENU_STYLE_SERVICE, WRSR_GUI_MENU_STYLE_VERSION, &styleApi) &&
+        host->provide(WRSR_GUI_TOOLBAR_ICON_SERVICE, WRSR_GUI_TOOLBAR_ICON_VERSION, &toolbarIconApi) &&
         host->provide(WRSR_GUI_LOCALE_SERVICE, WRSR_GUI_LOCALE_VERSION, &localeApi) && provideConstruction(host) ? 0 : 1;
 }
 

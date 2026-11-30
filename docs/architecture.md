@@ -16,6 +16,8 @@ The game lays out the added buttons, including overflow. Panel Foundry supplies 
 
 Use `WRSR_GUI_HIDDEN` to omit an item and `WRSR_GUI_DISABLED` to keep its slot with stock inactive behavior. Tooltips can depend on the open panel. Panel Foundry loads toolbar icons when a world opens. Give each button a unique ID. Icon paths can be relative to `media_soviet/` or absolute Windows paths.
 
+For runtime-generated icons, consume `wrsr.gui.toolbar.icon` version 1 and call `setIcon` during `TsmPluginStart` after adding the button. Keep the encoded image bytes alive for the session so the engine can reload them. The registered path supplies the fallback icon. [C ABI](../gui/toolbar_icon.h)
+
 The popup controller dispatches both the stock confirmation body and bodies supplied by native window callers. Register a body RVA to wrap one popup type, or zero to match that entire family. The callback can let later hooks and the stock body run, or call the supplied native body directly before returning zero. The popup and its original renderer are borrowed for the callback. [Shared popup codepoints](gui-map/common.md)
 
 A main menu page gets a title, up to twelve rows, and a native Back choice. The callback receives the index from its own list even when empty labels hide some rows. Paginate longer lists in the consumer. The game copies row labels into its UTF-16 menu buffer and draws them as normal menu text. Keep labels short for the stock panel width. Back takes the player to the root menu. Consumers may maintain their own navigation history inside a page.
