@@ -8,6 +8,7 @@ Panel Foundry is a UI library for Workers & Resources: Soviet Republic. Panel Fo
 
 Install TesmioLoader, subscribe to Panel Foundry, and enable the plugin in TesmioLauncher. When switching from a manual install, remove the loose `wrsr_gui.dll` so TesmioLoader can use the Workshop version. [TesmioLoader](https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177), [Panel Foundry on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3848398706)
 
+- [Republic UI](https://steamcommunity.com/sharedfiles/filedetails/?id=3851990205) replaces the game UI with Dear ImGui and runs alongside Panel Foundry in any load order. [Repository](https://github.com/MangoTCF/republic-ui)
 - The Republic Ledger adds the **Mods** menu and settings panel. [Repository](https://github.com/MangoTCF/republic-ledger)
 - Housing Exchange adds move-in controls to residences. [Repository](https://github.com/MangoTCF/housing-exchange)
 - Republic Search finds buildings and vehicles with **Ctrl+F**. [Repository](https://github.com/MangoTCF/republic-search)

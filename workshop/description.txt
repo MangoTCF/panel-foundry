@@ -8,6 +8,7 @@ Requires the 64-bit Steam game 1.2.0.9 and TesmioLoader 0.4.6. Follow the loader
 
 [url=https://github.com/MangoTCF/panel-foundry]Source code on GitHub[/url]
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url]
+Compatible with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851990205]Republic UI[/url] in any load order.
 
 [h2]Описание на русском[/h2]
 Panel Foundry 0.4.4 даёт плагинам возможность рисовать поверх карты и обрабатывать клавиатуру. Republic Search использует это для поиска по Ctrl+F, а Stockroom использует это для настройки пополнения в окнах зданий.
@@ -20,3 +21,4 @@ Panel Foundry даёт плагинам TesmioLoader доступ к интер�
 
 [url=https://github.com/MangoTCF/panel-foundry]Исходный код на GitHub[/url]
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url]
+Совместим с [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851990205]Republic UI[/url] при любом порядке загрузки.

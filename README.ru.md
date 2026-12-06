@@ -38,3 +38,5 @@ Panel Foundry представляет собой библиотеку для п
 - [API строительной панели и языка интерфейса](docs/construction.md)
 
 Код распространяется по [GPL-3.0](LICENSE).
+
+Совместим с [Republic UI](https://steamcommunity.com/sharedfiles/filedetails/?id=3851990205&l=russian) при любом порядке загрузки.

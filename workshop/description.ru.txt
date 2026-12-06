@@ -8,3 +8,4 @@ Panel Foundry 0.4.4 даёт плагинам возможность рисов�
 
 [url=https://github.com/MangoTCF/panel-foundry]Исходный код на GitHub[/url]
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url]
+Совместим с [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851990205]Republic UI[/url] при любом порядке загрузки.
