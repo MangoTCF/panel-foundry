@@ -829,15 +829,38 @@ void renderWorld(void* game)
     flushCanvas();
 }
 
+extern "C" __declspec(dllimport) int __stdcall VirtualProtect(void*, size_t, unsigned long, unsigned long*);
+extern "C" __declspec(dllimport) int __stdcall FlushInstructionCache(void*, const void*, size_t);
+
 int addWorldOverlay(void* user, unsigned (*update)(void*, void*, const WrsrGuiWorldFrame*),
                     void (*draw)(void*, void*, const WrsrGuiWorldFrame*))
 {
     if (!update || !draw || overlayCount == sizeof(overlays) / sizeof(*overlays)) return 0;
     if (!originalWorld) {
         void* original = nullptr;
-        if (!host->installInlineHook(addr(profile::world_gui_rva), reinterpret_cast<void*>(&renderWorld),
-            &original, profile::world_gui_bytes, sizeof(profile::world_gui_bytes), "Panel Foundry world canvas")) return 0;
-        originalWorld = reinterpret_cast<void(*)(void*)>(original);
+        auto* target = addr(profile::world_gui_rva);
+        if (host->installInlineHook(target, reinterpret_cast<void*>(&renderWorld),
+            &original, profile::world_gui_bytes, sizeof(profile::world_gui_bytes), "Panel Foundry world canvas")) {
+            originalWorld = reinterpret_cast<void(*)(void*)>(original);
+        } else {
+            // Chain cleanly if another plugin (e.g. Republic UI) already installed a 14-byte ff 25 jump.
+            static constexpr Byte jmp[6]{0xff, 0x25, 0x00, 0x00, 0x00, 0x00};
+            bool chained = true;
+            for (unsigned i = 0; i < 6; ++i) if (target[i] != jmp[i]) { chained = false; break; }
+            if (!chained) return 0;
+            auto* slot = reinterpret_cast<void**>(target + 6);
+            void* prior = *slot;
+            if (!prior) return 0;
+            originalWorld = reinterpret_cast<void(*)(void*)>(prior);
+            unsigned long oldProtect = 0;
+            if (!VirtualProtect(slot, sizeof(void*), 0x40u, &oldProtect)) {
+                originalWorld = nullptr;
+                return 0;
+            }
+            *slot = reinterpret_cast<void*>(&renderWorld);
+            VirtualProtect(slot, sizeof(void*), oldProtect, &oldProtect);
+            FlushInstructionCache(reinterpret_cast<void*>(-1), slot, sizeof(void*));
+        }
         void* dispatch = nullptr;
         if (host->patchIat(host->exeModule, "USER32.dll", "DispatchMessageW",
                            reinterpret_cast<void*>(&worldInputMessage), &dispatch, "Panel Foundry world text input")) {
